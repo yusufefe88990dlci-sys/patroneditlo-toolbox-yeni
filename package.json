@@ -1,0 +1,15 @@
+{
+  "name": "patroneditlo-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node test.mjs",
+    "content:export": "node content.mjs export",
+    "content:import": "node content.mjs import"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

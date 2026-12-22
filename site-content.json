@@ -1,0 +1,19 @@
+{
+  "links": {
+    "instagram": "https://www.instagram.com/patroneditlo.aep/",
+    "youtube": "https://www.youtube.com/@PatronEditLo",
+    "tiktok": "https://www.tiktok.com/@patroneditlo",
+    "discord": "https://discord.gg/xYrHHB6r6"
+  },
+  "presets": [
+    {
+      "name": "Yazı Fontları",
+      "desc": "Yazını yaz, fontları dene, beğendiğini indir.",
+      "ext": ".ttf",
+      "type": "font",
+      "url": "",
+      "c": ["#f5b83d", "#e0236f"]
+    }
+  ],
+  "fonts": ["Bebas Neue", "Anton", "Oswald", "Pacifico", "Lobster", "Bangers", "Righteous", "Russo One", "Staatliches", "Caveat", "Dancing Script", "Archivo Black", "Bungee", "Rubik Mono One"]
+}

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Yönetici Girişi — PATRONEDİTLO</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;900&amp;family=Manrope:wght@400;500;700&amp;display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e1016;--panel:#181b24;--ink:#fff;--muted:#b9bfd0;--line:#323747;--accent:#485ba8;--danger:#ff6b8b;box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:22px;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;background-image:radial-gradient(560px 380px at 20% 15%,rgba(72,91,168,.22),transparent 70%),radial-gradient(520px 360px at 85% 85%,rgba(114,134,203,.12),transparent 70%)}
+.card{width:min(100%,410px);padding:30px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 80px #0006}
+.badge{display:inline-block;padding:4px 10px;border-radius:99px;background:#262d42;border:1px solid #485ba8;color:#dbe2ff;font-size:12px;font-weight:700;letter-spacing:.04em;margin-bottom:12px}
+h1{margin:0 0 6px;font:900 22px Unbounded,sans-serif;letter-spacing:-.02em}
+p.sub{margin:0 0 22px;color:var(--muted);font-size:14px}
+form{display:grid;gap:12px}
+input[type=password]{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);font:16px Manrope,sans-serif}
+input:focus-visible{outline:2px solid #7385c4;outline-offset:1px}
+button{width:100%;padding:12px 18px;border-radius:10px;border:1px solid #6678bd;background:var(--accent);color:#fff;font:700 15px Manrope,sans-serif;cursor:pointer}
+button:hover{filter:brightness(1.08)}
+button:disabled{opacity:.6;cursor:wait}
+.msg{margin:2px 0 0;min-height:20px;font-size:13.5px;color:var(--danger);text-align:center}
+</style>
+</head>
+<body>
+<main class="card">
+  <span class="badge">ADMIN</span>
+  <h1>Yönetici Paneli</h1>
+  <p class="sub">Devam etmek için yönetici şifresini gir.</p>
+  <form id="f" novalidate>
+    <input type="password" id="pw" placeholder="Admin şifresi" autocomplete="current-password" required autofocus>
+    <button type="submit" id="btn">Giriş yap</button>
+    <p class="msg" id="msg" role="alert"></p>
+  </form>
+</main>
+<script>
+(function(){
+  var f=document.getElementById('f'),pw=document.getElementById('pw'),btn=document.getElementById('btn'),msg=document.getElementById('msg');
+  f.addEventListener('submit',async function(e){
+    e.preventDefault();msg.textContent='';
+    if(!pw.value){msg.textContent='Şifre gerekli.';return}
+    btn.disabled=true;
+    try{
+      var res=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({password:pw.value})});
+      var data=await res.json().catch(function(){return {}});
+      if(!res.ok){msg.textContent=data.error||'Giriş başarısız.';pw.select();return}
+      location.replace('/admin');
+    }catch{msg.textContent='Sunucuya ulaşılamadı.'}
+    finally{btn.disabled=false}
+  });
+})();
+</script>
+</body>
+</html>

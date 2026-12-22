@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Admin Paneli — PATRONEDİTLO</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;900&amp;family=Manrope:wght@400;500;700&amp;display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0f1219;--panel:#181c26;--card:#1e2330;--ink:#f5f7ff;--muted:#b2bacd;--line:#31384a;--accent:#485ba8;--accent-hi:#6678bd;--danger:#d94862;--ok:#2da87b;box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Manrope,system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 0;border-bottom:1px solid var(--line);margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:10px;font:900 17px Unbounded,sans-serif;letter-spacing:-.02em}
+.badge{font:700 11px Manrope,sans-serif;padding:3px 9px;border-radius:99px;background:#26304d;border:1px solid var(--accent-hi);color:#dce3ff}
+.hdr-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 15px;border-radius:9px;border:1px solid var(--accent-hi);background:var(--accent);color:#fff;font:700 13.5px Manrope,sans-serif;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.o{background:var(--panel);border-color:var(--line);color:var(--ink)}
+.btn.d{background:var(--danger);border-color:#ff728c}
+.btn.sm{padding:6px 11px;font-size:12.5px}
+.btn:disabled{opacity:.6;cursor:wait}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tabs button{padding:9px 15px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font:700 13.5px Manrope,sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent-hi);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.stat span{display:block;color:var(--muted);font-size:13px;font-weight:700}
+.stat strong{display:block;font:900 28px Unbounded,sans-serif;margin-top:6px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px}
+h2{margin:0 0 6px;font:700 20px Manrope,sans-serif}
+.sub{margin:0 0 18px;color:var(--muted);font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:5px}
+input[type=text],input[type=url],input[type=password],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:14.5px Manrope,sans-serif}
+input[type=color]{width:100%;height:40px;padding:3px;border:1px solid var(--line);border-radius:9px;background:var(--bg);cursor:pointer}
+textarea{min-height:68px;resize:vertical}
+.item-list{display:grid;gap:12px;margin-top:16px}
+.item-card{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:14px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.item-left{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.swatch{width:46px;height:36px;border-radius:8px;flex-shrink:0;border:1px solid #fff2}
+.item-meta h3{margin:0;font-size:15px}
+.item-meta p{margin:2px 0 0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.item-actions{display:flex;gap:8px;flex-shrink:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:13.5px;font-weight:600}
+.chip button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:0}
+.chip button:hover{color:#fff}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1f2536;color:#fff;border:1px solid var(--accent-hi);padding:10px 18px;border-radius:10px;font-weight:700;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+#toast.on{opacity:1}
+#toast.err{border-color:#ff728c;background:#3a1822}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">PATRONEDİTLO <span class="badge">ADMIN</span></div>
+    <div class="hdr-actions">
+      <a class="btn o" href="/" target="_blank" rel="noopener">Siteyi aç</a>
+      <button class="btn o" id="refreshBtn" type="button">Yenile</button>
+      <button class="btn d" id="logoutBtn" type="button">Çıkış yap</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Admin bölümleri">
+    <button type="button" data-tab="overview" aria-pressed="true">Genel Bakış</button>
+    <button type="button" data-tab="presets" aria-pressed="false">Editör Malzemeleri</button>
+    <button type="button" data-tab="fonts" aria-pressed="false">Yazı Fontları</button>
+    <button type="button" data-tab="sfx" aria-pressed="false">SFX</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Bağlantılar &amp; Ayarlar</button>
+    <button type="button" data-tab="users" aria-pressed="false">Kullanıcılar</button>
+    <button type="button" data-tab="security" aria-pressed="false">Güvenlik</button>
+  </nav>
+
+  <section id="tab-overview">
+    <div class="stats">
+      <div class="stat"><span>Toplam Kullanıcı</span><strong id="stUsers">-</strong></div>
+      <div class="stat"><span>Aktif Kullanıcı Oturumu</span><strong id="stSessions">-</strong></div>
+      <div class="stat"><span>Malzeme Kartı</span><strong id="stPresets">-</strong></div>
+      <div class="stat"><span>Yazı Fontu</span><strong id="stFonts">-</strong></div>
+    </div>
+    <div class="panel">
+      <h2>Hızlı Durum</h2>
+      <p class="sub">Yaptığın tüm değişiklikler SQLite veritabanına kaydedilir ve ana sitede anında güncellenir.</p>
+      <div class="row">
+        <button class="btn" type="button" data-jump="presets">Yeni malzeme ekle</button>
+        <button class="btn o" type="button" data-jump="settings">Bağlantıları düzenle</button>
+        <button class="btn o" type="button" data-jump="security">Admin şifresini değiştir</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-presets" hidden>
+    <div class="panel">
+      <h2 id="presetFormTitle">Yeni Malzeme Ekle</h2>
+      <p class="sub">Editör malzemeleri bölümüne preset, overlay, ses efekti, paket veya font kartı ekle/düzenle.</p>
+      <form id="presetForm">
+        <div class="grid2">
+          <div><label for="pName">Ad *</label><input type="text" id="pName" placeholder="Örn: Futbol CC Paketi" maxlength="80" required></div>
+          <div><label for="pExt">Uzantı</label><input type="text" id="pExt" placeholder="Örn: .ffx, .aep, .zip" maxlength="16"></div>
+          <div><label for="pType">Tür</label><select id="pType"><option value="preset">Preset</option><option value="font">Font</option><option value="overlay">Overlay</option><option value="sfx">Ses Efekti (SFX)</option><option value="pack">Paket</option></select></div>
+          <div><label for="pUrl">İndirme / Harici Link (https://)</label><input type="url" id="pUrl" placeholder="https://..." maxlength="500"></div>
+          <div><label for="pC0">Renk 1</label><input type="color" id="pC0" value="#485ba8"></div>
+          <div><label for="pC1">Renk 2</label><input type="color" id="pC1" value="#e0236f"></div>
+        </div>
+        <div style="margin-top:12px">
+          <label for="pDesc">Açıklama</label>
+          <textarea id="pDesc" placeholder="Malzeme hakkında kısa açıklama..." maxlength="240"></textarea>
+        </div>
+        <div class="row">
+          <button class="btn" type="submit" id="pSaveBtn">Ekle ve Kaydet</button>
+          <button class="btn o" type="button" id="pCancelBtn" hidden>Düzenlemeyi iptal et</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>Mevcut Malzemeler</h2>
+      <div class="item-list" id="presetList"></div>
+    </div>
+  </section>
+
+  <section id="tab-fonts" hidden>
+    <div class="panel">
+      <h2>Yazı Fontları Yönetimi</h2>
+      <p class="sub">Fontun adını yaz, dosyasını seç ve yükle. Ziyaretçiler font dosyasını buradan indirir.</p>
+      <form id="fontForm" class="row" style="margin-top:0">
+        <div style="flex:1;min-width:180px"><label for="fontInput">Font adı</label><input type="text" id="fontInput" placeholder="Örn: Hemi Head" maxlength="60" required></div>
+        <div style="flex:1;min-width:180px"><label for="fontFile">Font dosyası</label><input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2" required></div>
+        <button class="btn" type="submit">Dosyayı yükle</button>
+      </form>
+      <p class="sub">TTF, OTF, WOFF veya WOFF2. En fazla 20 MB. Dağıtma iznin olan dosyaları kullan.</p>
+      <div class="chips" id="fontList"></div>
+    </div>
+  </section>
+
+  <section id="tab-sfx" hidden>
+    <div class="panel">
+      <h2>Ses Efektleri</h2>
+      <p class="sub">Ses dosyasını yüklediğinde ziyaretçilerin SFX listesi otomatik güncellenir.</p>
+      <form id="sfxForm" class="row" style="margin-top:0">
+        <div style="flex:1;min-width:180px"><label for="sfxName">Ses adı</label><input type="text" id="sfxName" maxlength="60" placeholder="Örn: Whoosh 01" required></div>
+        <div style="flex:1;min-width:180px"><label for="sfxFile">Ses dosyası</label><input type="file" id="sfxFile" accept=".mp3,.wav,.ogg,.m4a,.aac" required></div>
+        <button class="btn" type="submit">Sesi yükle</button>
+      </form>
+      <p class="sub">MP3, WAV, OGG, M4A veya AAC. En fazla 25 MB.</p>
+      <div id="sfxAdminList" class="item-list"></div>
+    </div>
+  </section>
+
+  <section id="tab-settings" hidden>
+    <div class="panel">
+      <h2>Sosyal Medya Bağlantıları</h2>
+      <p class="sub">Tüm bağlantılar güvenli olması için https:// ile başlamalıdır (veya boş bırakılabilir).</p>
+      <form id="linksForm">
+        <div class="grid2">
+          <div><label for="lInstagram">Instagram</label><input type="url" id="lInstagram" placeholder="https://www.instagram.com/..."></div>
+          <div><label for="lYoutube">YouTube</label><input type="url" id="lYoutube" placeholder="https://www.youtube.com/..."></div>
+          <div><label for="lTiktok">TikTok</label><input type="url" id="lTiktok" placeholder="https://www.tiktok.com/..."></div>
+          <div><label for="lDiscord">Discord</label><input type="url" id="lDiscord" placeholder="https://discord.gg/..."></div>
+        </div>
+        <div class="row">
+          <button class="btn" type="submit">Ayarları kaydet</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="tab-users" hidden>
+    <div class="panel">
+      <h2>Kayıtlı Kullanıcılar</h2>
+      <p class="sub">Kullanıcı oturumlarını anında sonlandırabilir veya hesabı silebilirsin. Şifreler asla görüntülenemez.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Ad</th><th>E-posta</th><th>Kayıt</th><th>Son Giriş</th><th>İşlem</th></tr></thead>
+          <tbody id="userRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-security" hidden>
+    <div class="panel">
+      <h2>Admin Şifresini Değiştir</h2>
+      <p class="sub">Şifre en az 12 karakter olmalıdır. Değiştirdiğinde diğer tüm admin oturumları otomatik kapatılır.</p>
+      <form id="pwForm" style="max-width:440px;display:grid;gap:12px">
+        <div><label for="curPw">Mevcut şifre</label><input type="password" id="curPw" autocomplete="current-password" required></div>
+        <div><label for="newPw">Yeni şifre (en az 12 karakter)</label><input type="password" id="newPw" autocomplete="new-password" minlength="12" maxlength="128" required></div>
+        <div><label for="newPw2">Yeni şifre (tekrar)</label><input type="password" id="newPw2" autocomplete="new-password" minlength="12" maxlength="128" required></div>
+        <div><button class="btn" type="submit">Şifreyi güncelle</button></div>
+      </form>
+    </div>
+  </section>
+</div>
+<div id="toast" role="status"></div>
+<script>
+(function(){
+  var state = { stats: {}, content: { links: {}, presets: [], fonts: [] }, users: [] };
+  var editIndex = -1;
+  var TYPE_LABELS = { font: 'Font', preset: 'Preset', overlay: 'Overlay', sfx: 'Ses Efekti', pack: 'Paket' };
+
+  function $(id){ return document.getElementById(id); }
+  function toast(msg, err){
+    var el = $('toast');
+    el.textContent = msg;
+    el.className = 'on' + (err ? ' err' : '');
+    clearTimeout(toast.t);
+    toast.t = setTimeout(function(){ el.className = ''; }, 2600);
+  }
+  function dt(v){ try { return v ? new Date(v).toLocaleString('tr-TR') : '-'; } catch { return '-'; } }
+  function el(tag, cls, text){ var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+
+  function showTab(name){
+    document.querySelectorAll('.tabs button').forEach(function(b){
+      b.setAttribute('aria-pressed', String(b.dataset.tab === name));
+    });
+    ['overview','presets','fonts','sfx','settings','users','security'].forEach(function(t){
+      $('tab-' + t).hidden = (t !== name);
+    });
+    if(name==='sfx')loadSfx();
+  }
+  document.querySelectorAll('.tabs button').forEach(function(b){
+    b.addEventListener('click', function(){ showTab(b.dataset.tab); });
+  });
+  document.querySelectorAll('[data-jump]').forEach(function(b){
+    b.addEventListener('click', function(){ showTab(b.dataset.jump); });
+  });
+
+  async function api(url, opts){
+    var res = await fetch(url, Object.assign({ credentials: 'same-origin' }, opts || {}));
+    if (res.status === 401 && url !== '/api/admin/password') {
+      location.replace('/admin');
+      throw new Error('Oturum süresi doldu.');
+    }
+    var data = await res.json().catch(function(){ return {}; });
+    if (!res.ok) throw new Error(data.error || 'İşlem başarısız.');
+    return data;
+  }
+
+  function render(){
+    $('stUsers').textContent = state.stats.users ?? 0;
+    $('stSessions').textContent = state.stats.activeSessions ?? 0;
+    $('stPresets').textContent = (state.content.presets || []).length;
+    $('stFonts').textContent = (state.content.fonts || []).length;
+
+    // Presets
+    var pList = $('presetList');
+    pList.innerHTML = '';
+    if (!state.content.presets.length) {
+      pList.appendChild(el('p', 'sub', 'Henüz malzeme eklenmemiş.'));
+    }
+    state.content.presets.forEach(function(p, idx){
+      var card = el('div', 'item-card');
+      var left = el('div', 'item-left');
+      var sw = el('div', 'swatch');
+      var c0 = (p.c && p.c[0]) || '#485ba8';
+      var c1 = (p.c && p.c[1]) || '#2b355c';
+      sw.style.background = 'linear-gradient(135deg,' + c0 + ',' + c1 + ')';
+      var meta = el('div', 'item-meta');
+      meta.appendChild(el('h3', '', p.name + (p.ext ? ' (' + p.ext + ')' : '')));
+      meta.appendChild(el('p', '', (TYPE_LABELS[p.type] || p.type) + (p.desc ? ' · ' + p.desc : '') + (p.url ? ' · ' + p.url : '')));
+      left.appendChild(sw); left.appendChild(meta);
+
+      var actions = el('div', 'item-actions');
+      var editBtn = el('button', 'btn o sm', 'Düzenle'); editBtn.type = 'button';
+      editBtn.onclick = function(){ startEditPreset(idx); };
+      var delBtn = el('button', 'btn d sm', 'Sil'); delBtn.type = 'button';
+      delBtn.onclick = async function(){
+        if (!confirm('"' + p.name + '" malzemesini silmek istediğine emin misin?')) return;
+        var next = Object.assign({}, state.content, { presets: state.content.presets.filter(function(_, i){ return i !== idx; }) });
+        await saveAllContent(next, 'Malzeme silindi.');
+      };
+      actions.appendChild(editBtn); actions.appendChild(delBtn);
+      card.appendChild(left); card.appendChild(actions);
+      pList.appendChild(card);
+    });
+
+    // Fonts
+    var fList = $('fontList');
+    fList.innerHTML = '';
+    (state.content.fonts || []).forEach(function(f, idx){
+      var chip = el('span', 'chip');
+      chip.appendChild(el('span', '', f));
+      var x = el('button', '', '×'); x.type = 'button'; x.setAttribute('aria-label', f + ' fontunu kaldır');
+      x.onclick = async function(){
+        if (state.content.fonts.length <= 1) { toast('En az 1 font kalmalı.', true); return; }
+        var next = Object.assign({}, state.content, { fonts: state.content.fonts.filter(function(_, i){ return i !== idx; }) });
+        await saveAllContent(next, 'Font kaldırıldı.');
+      };
+      chip.appendChild(x);
+      fList.appendChild(chip);
+    });
+
+    // Links
+    var links = state.content.links || {};
+    $('lInstagram').value = links.instagram || '';
+    $('lYoutube').value = links.youtube || '';
+    $('lTiktok').value = links.tiktok || '';
+    $('lDiscord').value = links.discord || '';
+
+    // Users
+    var tbody = $('userRows');
+    tbody.innerHTML = '';
+    if (!state.users.length) {
+      var tr = el('tr'), td = el('td', '', 'Kayıtlı kullanıcı yok.'); td.colSpan = 5; tr.appendChild(td); tbody.appendChild(tr);
+    }
+    state.users.forEach(function(u){
+      var tr = el('tr');
+      tr.appendChild(el('td', '', u.name || '-'));
+      tr.appendChild(el('td', '', u.email || '-'));
+      tr.appendChild(el('td', '', dt(u.createdAt)));
+      tr.appendChild(el('td', '', dt(u.lastLogin)));
+      var ops = el('td');
+      var rev = el('button', 'btn o sm', 'Oturumu kapat'); rev.type = 'button'; rev.style.marginRight = '6px';
+      rev.onclick = async function(){
+        try { await api('/api/admin/users/' + u.id + '/revoke', { method: 'POST' }); toast('Kullanıcı oturumları kapatıldı.'); load(); }
+        catch (e) { toast(e.message, true); }
+      };
+      var del = el('button', 'btn d sm', 'Sil'); del.type = 'button';
+      del.onclick = async function(){
+        if (!confirm('"' + u.email + '" hesabını silmek istediğine emin misin?')) return;
+        try { await api('/api/admin/users/' + u.id, { method: 'DELETE' }); toast('Kullanıcı silindi.'); load(); }
+        catch (e) { toast(e.message, true); }
+      };
+      ops.appendChild(rev); ops.appendChild(del); tr.appendChild(ops);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function resetPresetForm(){
+    editIndex = -1;
+    $('presetFormTitle').textContent = 'Yeni Malzeme Ekle';
+    $('pSaveBtn').textContent = 'Ekle ve Kaydet';
+    $('pCancelBtn').hidden = true;
+    $('presetForm').reset();
+    $('pC0').value = '#485ba8';
+    $('pC1').value = '#e0236f';
+  }
+  function startEditPreset(idx){
+    var p = state.content.presets[idx];
+    if (!p) return;
+    editIndex = idx;
+    $('presetFormTitle').textContent = 'Malzemeyi Düzenle';
+    $('pSaveBtn').textContent = 'Değişiklikleri Kaydet';
+    $('pCancelBtn').hidden = false;
+    $('pName').value = p.name || '';
+    $('pExt').value = p.ext || '';
+    $('pType').value = p.type || 'preset';
+    $('pUrl').value = p.url || '';
+    $('pDesc').value = p.desc || '';
+    $('pC0').value = (p.c && p.c[0]) || '#485ba8';
+    $('pC1').value = (p.c && p.c[1]) || '#e0236f';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  $('pCancelBtn').addEventListener('click', resetPresetForm);
+
+  async function saveAllContent(nextContent, okMsg){
+    try {
+      var res = await api('/api/admin/content', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(nextContent),
+      });
+      state.content = res.content;
+      render();
+      toast(okMsg || 'Kaydedildi.');
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+
+  $('presetForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    var item = {
+      name: $('pName').value.trim(),
+      desc: $('pDesc').value.trim(),
+      ext: $('pExt').value.trim(),
+      type: $('pType').value,
+      url: $('pUrl').value.trim(),
+      c: [$('pC0').value, $('pC1').value],
+    };
+    var list = state.content.presets.slice();
+    if (editIndex >= 0) list[editIndex] = item;
+    else list.push(item);
+    await saveAllContent(Object.assign({}, state.content, { presets: list }), editIndex >= 0 ? 'Malzeme güncellendi.' : 'Yeni malzeme eklendi.');
+    resetPresetForm();
+  });
+
+  async function loadSfx(){
+    try{
+      var data=await api('/api/sfx-files'),list=$('sfxAdminList');list.innerHTML='';
+      if(!data.files.length){list.appendChild(el('p','sub','Henüz ses yüklenmedi.'));return}
+      data.files.forEach(function(f){
+        var row=el('div','chip');row.appendChild(el('span','',f.name));
+        var audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=f.url;
+        row.appendChild(audio);list.appendChild(row);
+      });
+    }catch(error){toast(error.message,true)}
+  }
+  $('sfxForm').addEventListener('submit',async function(e){
+    e.preventDefault();
+    var name=$('sfxName').value.trim(),file=$('sfxFile').files[0],button=this.querySelector('button');
+    if(!name||!file)return;
+    if(file.size>25*1024*1024){toast('Dosya en fazla 25 MB olabilir.',true);return}
+    button.disabled=true;
+    try{
+      var params=new URLSearchParams({name:name,file:file.name});
+      await api('/api/admin/sfx-file?'+params.toString(),{method:'POST',body:file});
+      this.reset();toast('Ses yüklendi.');await loadSfx();
+    }catch(error){toast(error.message,true)}
+    finally{button.disabled=false}
+  });
+  $('fontForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    var name = $('fontInput').value.trim();
+    var file = $('fontFile').files[0];
+    if (!name || !file) return;
+    if (file.size > 20 * 1024 * 1024) { toast('Dosya en fazla 20 MB olabilir.', true); return; }
+    var fonts = state.content.fonts.slice();
+    try {
+      var params = new URLSearchParams({ name: name, file: file.name });
+      await api('/api/admin/font-file?' + params.toString(), { method: 'POST', body: file });
+      if (!fonts.some(function(f){ return f.toLowerCase() === name.toLowerCase(); })) {
+        fonts.push(name);
+        await saveAllContent(Object.assign({}, state.content, { fonts: fonts }), 'Font yüklendi.');
+      } else {
+        toast('Font dosyası yüklendi.');
+      }
+      $('fontForm').reset();
+    } catch (error) {
+      toast(error.message, true);
+    }
+  });
+
+  $('linksForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    var links = {
+      instagram: $('lInstagram').value.trim(),
+      youtube: $('lYoutube').value.trim(),
+      tiktok: $('lTiktok').value.trim(),
+      discord: $('lDiscord').value.trim(),
+    };
+    await saveAllContent(Object.assign({}, state.content, { links: links }), 'Bağlantılar kaydedildi.');
+  });
+
+  $('pwForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    var cur = $('curPw').value, n1 = $('newPw').value, n2 = $('newPw2').value;
+    if (n1 !== n2) { toast('Yeni şifreler eşleşmiyor.', true); return; }
+    try {
+      await api('/api/admin/password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ currentPassword: cur, newPassword: n1 }),
+      });
+      $('pwForm').reset();
+      toast('Admin şifresi güncellendi.');
+    } catch (err) {
+      toast(err.message, true);
+    }
+  });
+
+  $('refreshBtn').addEventListener('click', load);
+  $('logoutBtn').addEventListener('click', async function(){
+    await fetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' });
+    location.replace('/admin');
+  });
+
+  async function load(){
+    try {
+      var data = await api('/api/admin/overview');
+      state = data;
+      render();
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+  load();
+})();
+</script>
+</body>
+</html>

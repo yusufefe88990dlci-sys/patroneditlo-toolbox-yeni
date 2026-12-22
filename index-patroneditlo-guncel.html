@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>PATRONEDİTLO TOOLBOX</title>
+<meta name="description" content="PatronEditLo Toolbox — video editörleri için araçlar ve yazı fontları.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;900&amp;family=Manrope:wght@400;500;700&amp;display=swap">
+<style>
+:root{
+  --bg:#f5f2ff;--panel:#fff;--ink:#17122b;--muted:#5f5a78;--line:#ddd7f2;--pink:#e0236f;--blue:#4452e8;--on:#fff;
+  --glow1:rgba(224,35,111,.18);--glow2:rgba(68,82,232,.2);
+  box-sizing:border-box;color-scheme:light;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b0912;--panel:#15111f;--ink:#f3f0ff;--muted:#a49fbd;--line:#2a2440;--pink:#ff4d94;--blue:#7b88ff;--on:#12081a;
+  --glow1:rgba(255,77,148,.22);--glow2:rgba(123,136,255,.22);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0912;--panel:#15111f;--ink:#f3f0ff;--muted:#a49fbd;--line:#2a2440;--pink:#ff4d94;--blue:#7b88ff;--on:#12081a;--glow1:rgba(255,77,148,.22);--glow2:rgba(123,136,255,.22);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;transition:background .3s,color .3s}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0;gap:12px}
+.lg{font:900 18px Unbounded,sans-serif;text-decoration:none;letter-spacing:-.02em}
+nav .r{display:flex;gap:18px;align-items:center}
+nav a.l{text-decoration:none;font-weight:700;font-size:14px}
+nav a.l:hover{color:var(--pink)}
+@media (max-width:640px){nav a.l{display:none}}
+.tgl{display:inline-flex;gap:8px;align-items:center;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:7px 14px;font:700 14px Manrope,sans-serif;cursor:pointer}
+.hero{position:relative;padding:40px 0 30px;display:grid;grid-template-columns:1.25fr .75fr;gap:30px;align-items:center}
+.hero::before{content:"";position:absolute;inset:-60px -22px -20px;z-index:-1;background:radial-gradient(500px 320px at 15% 20%,var(--glow1),transparent 70%),radial-gradient(520px 380px at 90% 40%,var(--glow2),transparent 70%)}
+@media (max-width:860px){.hero{grid-template-columns:1fr}.pic{order:-1;max-width:260px}}
+h1{margin:0;font:900 clamp(26px,5.4vw,66px)/1.02 Unbounded,sans-serif;letter-spacing:-.04em}
+h1 span{display:block;color:transparent;-webkit-text-stroke:2px var(--ink)}
+.lead{color:var(--muted);font-size:18px;max-width:46ch;margin:20px 0 26px}
+.soc{display:flex;gap:10px;flex-wrap:wrap}
+.soc a{display:inline-flex;align-items:center;gap:9px;padding:11px 18px;border-radius:12px;font-weight:700;text-decoration:none;color:#fff;transition:transform .15s}
+.soc a:hover{transform:translateY(-3px)}
+.soc svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pic{aspect-ratio:1/1;border-radius:50%;padding:5px;background:linear-gradient(145deg,var(--pink),var(--blue));position:relative}
+.pic .in{width:100%;height:100%;border-radius:50%;background:var(--panel);overflow:hidden;display:grid;place-items:center}
+.pic img{width:100%;height:100%;object-fit:cover}
+.pic .ph{text-align:center;font:900 54px Unbounded,sans-serif;color:var(--pink)}
+.pic .ph small{display:block;font:500 13px Manrope,sans-serif;color:var(--muted);margin-top:6px}
+.tag{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-weight:700;font-size:13px}
+.t1{left:-4px;top:12%}.t2{right:-4px;bottom:8%}
+section{padding:56px 0}
+h2{font:900 clamp(24px,4vw,40px)/1.1 Unbounded,sans-serif;letter-spacing:-.03em;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 28px;max-width:58ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
+.tool{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media (max-width:820px){.tool{grid-template-columns:1fr}}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:26px;text-align:center;cursor:pointer;color:var(--muted)}
+.drop.on,.drop:hover{border-color:var(--pink)}
+.drop b{color:var(--ink)}
+.ctrl{margin-top:16px;display:grid;gap:12px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+input[type=range]{flex:1;min-width:120px;accent-color:var(--pink)}
+.sw{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:#888}
+.btn{background:linear-gradient(135deg,var(--pink),var(--blue));color:#fff;border:0;border-radius:12px;padding:11px 20px;font:700 15px Manrope,sans-serif;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{filter:brightness(1.1)}
+.btn.o{background:none;color:var(--ink);border:1px solid var(--line)}
+.view{border-radius:14px;min-height:260px;display:grid;place-items:center;overflow:hidden;
+  background:conic-gradient(#8884 25%,#fff0 0 50%,#8884 0 75%,#fff0 0) 0 0/20px 20px,var(--bg)}
+.view canvas{max-width:100%;max-height:420px;cursor:crosshair}
+.view p{color:var(--muted);padding:20px;text-align:center;margin:0}
+.note{color:var(--muted);font-size:13.5px;margin:12px 0 0}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.pr{display:flex;flex-direction:column;gap:12px}
+.th{aspect-ratio:16/10;border-radius:12px;display:flex;align-items:flex-end;justify-content:space-between;padding:12px}
+.th b{font:900 22px Unbounded,sans-serif;color:#fff;text-shadow:0 2px 10px #0006}
+.th i{font-style:normal;background:#0007;color:#fff;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700}
+.pr h3{margin:0;font:600 16px Unbounded,sans-serif}
+.pr p{margin:0;color:var(--muted);font-size:14px;flex:1}
+.disc{background:linear-gradient(135deg,var(--pink),var(--blue));color:#fff;border-radius:28px;padding:44px 28px;text-align:center}
+.disc h2{color:#fff}
+.disc p{max-width:50ch;margin:0 auto 22px;opacity:.92}
+.disc .btn{background:#fff;color:#17122b}
+footer{padding:30px 0 44px;color:var(--muted);font-size:14px;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.on{opacity:1}
+.lgi{border-radius:50%;vertical-align:middle;margin-right:9px;object-fit:cover}
+.lg{font-size:15px}
+.fl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.fl button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:8px 16px;font:700 14px Manrope,sans-serif;cursor:pointer}
+.fl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kb{display:inline-block;background:#53fc18;color:#0b0b0b;border-radius:8px;padding:2px 10px;font:900 .8em Unbounded,sans-serif;vertical-align:middle;letter-spacing:0}
+.kick{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin-bottom:26px}
+.kick h3{margin:0 0 6px;font:600 16px Unbounded,sans-serif}
+.kick p{margin:0;color:var(--muted);font-size:15px}
+.kick .card{border-top:4px solid var(--pink)}
+.about{margin-bottom:18px}.about h3{margin:0 0 8px;font:900 22px Unbounded,sans-serif}.about p{margin:0;color:var(--muted);font-size:17px}
+.al{margin:0;padding-left:18px;color:var(--muted)}.al li{margin:6px 0}.al b{color:var(--ink)}
+.mo{position:fixed;inset:0;z-index:20;background:rgba(5,3,12,.66);display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.mo[hidden]{display:none}
+.mb{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:22px;width:100%;max-width:880px;max-height:100%;overflow:auto;padding:22px}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.mh h2{margin:0;font-size:clamp(18px,3.2vw,26px)}
+.ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.it{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.it h4{margin:0;font:600 14px Unbounded,sans-serif}.it p{margin:0;color:var(--muted);font-size:14px;flex:1}
+.it .pv{aspect-ratio:16/9;border-radius:10px;background:linear-gradient(135deg,var(--pink),var(--blue));display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700;overflow:hidden}
+.it .pv video,.it .pv img{width:100%;height:100%;object-fit:contain;background:#000}
+.it audio{width:100%}.it .btn{text-align:center}
+.ft{font-size:34px;line-height:1.15;word-break:break-word;min-height:44px}
+.mb input[type=text],.mb input[type=password],.mb input[type=file],.mb select{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:16px Manrope,sans-serif}
+.mb video.vo{width:100%;border-radius:12px;margin-top:14px;background:#000}
+.tb{width:100%;border-collapse:collapse;font-size:14px}.tb th,.tb td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);word-break:break-word}.tb th{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+
+/* Zorunlu giriş kapısı */
+body.auth-required .wrap{display:none!important}
+#authGate{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:22px;background:var(--bg);background-image:radial-gradient(600px 400px at 15% 15%,var(--glow1),transparent 70%),radial-gradient(600px 400px at 85% 80%,var(--glow2),transparent 70%)}
+#authGate[hidden]{display:none!important}
+#authGate .gate-card{width:min(100%,460px);padding:30px;background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:0 24px 80px #0002}
+#authGate .gate-brand{font:900 22px Unbounded,sans-serif;text-align:center;margin:0 0 8px}
+#authGate .gate-sub{text-align:center;color:var(--muted);margin:0 0 22px}
+#authGate input[type=text],#authGate input[type=password]{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:16px Manrope,sans-serif}
+#authGate .btn{width:100%}
+
+/* Dosya dönüştürücü - mevcut site tasarımına uyumlu */
+.converter{margin-top:22px}
+.converter h3{font:600 20px Unbounded,sans-serif;margin:0 0 8px}
+.converter .subline{color:var(--muted);margin:0 0 18px}
+.conv-tabs{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px}
+.conv-tabs button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:9px 17px;font:700 14px Manrope,sans-serif;cursor:pointer}
+.conv-tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.conv-drop{border:2px dashed var(--line);border-radius:14px;padding:24px;text-align:center;cursor:pointer;color:var(--muted);background:var(--bg)}
+.conv-drop:hover,.conv-drop.on{border-color:var(--pink)}
+.conv-drop b{color:var(--ink)}
+.conv-controls{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.conv-controls label{display:block;font-weight:700;font-size:13px;margin-bottom:6px;color:var(--muted)}
+.conv-controls select{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--ink);font:15px Manrope,sans-serif}
+.conv-info{margin-top:12px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.conv-status{margin-top:12px;color:var(--muted);font-size:13px;min-height:20px}
+.conv-status.error{color:#e34c75}.conv-status.success{color:#26965b}
+.conv-progress{height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px;display:none}
+.conv-progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--pink),var(--blue));transition:width .2s}
+@media(max-width:600px){.conv-controls{grid-template-columns:1fr}}
+
+/* Sade görünüm */
+:root{--bg:#f5f6f7;--panel:#fff;--ink:#202830;--muted:#59636d;--line:#dce0e3;--pink:#28685f;--blue:#28685f;--on:#fff;--glow1:transparent;--glow2:transparent}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161a1d;--panel:#202529;--ink:#eef1f2;--muted:#aab3ba;--line:#373e44;--pink:#81b8ac;--blue:#81b8ac;--on:#14221f}}
+:root[data-theme="dark"]{--bg:#161a1d;--panel:#202529;--ink:#eef1f2;--muted:#aab3ba;--line:#373e44;--pink:#81b8ac;--blue:#81b8ac;--on:#14221f}
+.hero{display:block;padding:48px 0 24px}
+.hero::before{display:none}
+.hero h1 span{display:inline;color:var(--muted);-webkit-text-stroke:0}
+h1,h2,.lg,.pr h3,.kick h3{font-family:Manrope,system-ui,sans-serif;letter-spacing:-.025em}
+h1{font-size:clamp(32px,5vw,58px);font-weight:700}
+h2{font-size:clamp(24px,3.5vw,36px);font-weight:700}
+.lead{max-width:65ch}
+.card,.disc,.tgl,.btn,.soc a,.fl button{border-radius:10px}
+.btn,.disc,.soc a{background:var(--pink);color:var(--on)}
+.disc h2,.disc p{color:var(--on)}
+.disc .btn{background:var(--panel);color:var(--ink)}
+.th{background:var(--bg)!important;border:1px solid var(--line);aspect-ratio:3/1}
+.th b,.th i{color:var(--muted);text-shadow:none;background:none}
+.kick .card{border-top:1px solid var(--line)}
+section{padding:36px 0}
+/* Gece / Gündüz görünümü */
+:root, :root[data-theme="dark"] {
+  color-scheme:dark;
+  --bg:#111319; --panel:#1b1e27; --ink:#ffffff; --muted:#d2d7e5;
+  --line:#353a49; --pink:#485ba8; --blue:#485ba8; --on:#ffffff;
+  --glow1:transparent; --glow2:transparent;
+}
+:root[data-theme="light"] {
+  color-scheme:light;
+  --bg:#f4f6fb; --panel:#ffffff; --ink:#171c2b; --muted:#515a72;
+  --line:#d5dceb; --pink:#3d50a1; --blue:#3d50a1; --on:#ffffff;
+  --glow1:transparent; --glow2:transparent;
+}
+body { color:var(--ink); background:var(--bg); }
+nav { border-bottom:1px solid var(--line); padding:20px 0; }
+.lg { letter-spacing:.02em; font-weight:800; }
+nav .r { gap:clamp(10px,2vw,24px); }
+nav a.l { color:var(--muted); }
+nav a.l:hover { color:var(--ink); }
+.hero {
+  position:relative; display:grid; grid-template-columns:minmax(0,1fr) 240px;
+  gap:32px; align-items:center; padding:64px 0 44px;
+}
+.hero::after {
+  content:""; display:block; aspect-ratio:1; border:1px solid var(--line);
+  border-radius:16px;
+  background:
+    repeating-radial-gradient(ellipse at 50% 50%,transparent 0 12px,#7286cb55 13px 14px,transparent 15px 21px),
+    linear-gradient(135deg,#303b62,#1b1e27 70%);
+}
+:root[data-theme="light"] .hero::after {
+  background:
+    repeating-radial-gradient(ellipse at 50% 50%,transparent 0 12px,#3d50a133 13px 14px,transparent 15px 21px),
+    linear-gradient(135deg,#dfe6fb,#f4f6fb 75%);
+}
+.hero h1 { font-size:clamp(34px,5.5vw,66px); line-height:1.05; letter-spacing:-.055em; }
+.hero h1 span { color:var(--ink); }
+.lead,.sub,.note,.kick p,.about p,.al,.pr p,.view p,.conv-info,.conv-status,
+.converter .subline,.conv-controls label,.gate-sub { color:var(--muted); }
+#convDownload[hidden],#vocalDownload[hidden],#musicDownload[hidden] { display:none; }
+.hero::after { display:none; }
+.brand-mark { display:block; width:100%; height:auto; filter:drop-shadow(0 12px 22px #0004); }
+@media(max-width:760px) {
+  .brand-mark { width:120px; justify-self:end; grid-row:1; }
+}
+.soc { gap:10px; }
+.soc a {
+  background:var(--panel)!important; color:var(--ink); border:1px solid var(--line);
+  padding:11px 15px; border-radius:10px; transition:background .16s,border-color .16s;
+}
+.soc a svg { stroke:var(--ink); }
+.soc a:hover { transform:none; border-color:var(--pink); }
+:root[data-theme="dark"] .soc a:hover, :root:not([data-theme="light"]) .soc a:hover { background:#30364b!important; }
+:root[data-theme="light"] .soc a:hover { background:#e9eef9!important; }
+.soc svg { width:18px; height:18px; }
+section { padding:38px 0; }
+section > h2 { margin-bottom:12px; }
+.card,.mb {
+  background:var(--panel); border:1px solid var(--line); border-radius:16px;
+}
+.card { padding:clamp(16px,2.5vw,26px); }
+.drop,.conv-drop { background:var(--bg); border:1px dashed var(--muted); border-radius:12px; }
+.view { background-color:var(--bg); border:1px solid var(--line); }
+.btn,.disc .btn {
+  background:var(--pink); color:#fff; border:1px solid var(--pink); border-radius:9px;
+}
+.btn.o,.tgl,.fl button,.conv-tabs button { background:var(--panel); color:var(--ink); border:1px solid var(--line); }
+.conv-tabs button[aria-pressed=true],.fl button[aria-pressed=true] {
+  background:var(--pink); color:#fff; border-color:var(--pink);
+}
+.disc { background:linear-gradient(120deg,#252e4a,#1b1e27); border:1px solid var(--line); border-radius:16px; }
+:root[data-theme="light"] .disc { background:linear-gradient(120deg,#3d50a1,#293778); }
+.disc h2,.disc p,.disc .btn,.th b,.th i { color:#fff; }
+.th { border-color:var(--line); }
+.kick .card { border-top:2px solid var(--pink); }
+input,select,textarea { color:var(--ink); }
+@media(max-width:760px) {
+  .hero { grid-template-columns:1fr; padding:36px 0 20px; }
+  .hero::after { display:none; }
+  nav .r { gap:8px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="lg" href="#top">PATRONEDİTLO</a>
+    <div class="r">
+      <a class="l" href="#arac">Araç</a>
+      <a class="l" href="#preset">Malzemeler</a>
+      <a class="l" href="#hakkimda">Hakkımda</a>
+      <a class="l" href="#topluluk">Topluluk</a>
+      <button class="tgl" id="theme" type="button" aria-label="Görünümü değiştir"><span id="tt">Gündüz modu</span></button>
+    </div>
+  </nav>
+
+  <header class="hero" id="top">
+    <div>
+      <h1>PATRONEDİTLO <span>TOOLBOX</span></h1>
+      <p class="lead">Arka plan kaldırma ve dosya dönüştürme araçları, yazı fontları ve edit çalışmaları.</p>
+      <div class="soc" id="soc"></div>
+    </div>
+    <svg class="brand-mark" viewBox="0 0 240 240" role="img" aria-labelledby="brandMarkTitle" xmlns="http://www.w3.org/2000/svg">
+      <title id="brandMarkTitle">PatronEditLo Toolbox amblemi</title>
+      <defs>
+        <linearGradient id="markBg" x1="0" y1="0" x2="1" y2="1">
+          <stop stop-color="#303c65"/><stop offset="1" stop-color="#171b26"/>
+        </linearGradient>
+        <linearGradient id="markInk" x1="0" y1="0" x2="1" y2="1">
+          <stop stop-color="#ffffff"/><stop offset="1" stop-color="#c1ccff"/>
+        </linearGradient>
+        <pattern id="markGrid" width="16" height="16" patternUnits="userSpaceOnUse">
+          <path d="M16 0H0V16" fill="none" stroke="#879ae0" stroke-opacity=".13"/>
+        </pattern>
+      </defs>
+      <rect x="1" y="1" width="238" height="238" rx="20" fill="url(#markBg)" stroke="#53618a"/>
+      <rect x="2" y="2" width="236" height="236" rx="19" fill="url(#markGrid)"/>
+      <path d="M20 43V21h22M198 21h21v22M20 197v22h22M198 219h21v-22" fill="none" stroke="#8296de" stroke-width="2"/>
+      <path d="M61 48h75c25 0 42 16 42 39s-17 39-42 39H99v40H61V48Zm38 29v21h32c9 0 14-4 14-11s-5-10-14-10H99Z" fill="url(#markInk)" fill-rule="evenodd"/>
+      <path d="m111 80 16 8-16 8Z" fill="#8399ff"/>
+      <path d="M61 177h117M61 187h83" stroke="#8399ff" stroke-width="4" stroke-linecap="round"/>
+      <rect x="93" y="172" width="12" height="10" rx="2" fill="#f5f6ff"/>
+      <rect x="132" y="182" width="12" height="10" rx="2" fill="#f5f6ff"/>
+      <path d="M190 70v66l-12 13" fill="none" stroke="#8296de" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </header>
+
+  <section id="arac">
+    <h2>Arka plan kaldırıcı</h2>
+    <p class="sub">Fotoğrafı yükle, yapay zekâ arka planı otomatik kaldırsın ve şeffaf PNG olarak indir.</p>
+    <div class="card tool">
+      <div>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Fotoğraf seç"><b>Fotoğraf seç</b> ya da buraya sürükle<br><span style="font-size:13px">JPG, PNG, WEBP</span></div>
+        <input type="file" id="file" accept="image/*" hidden>
+        <div class="ctrl">
+          <div class="row"><span id="bgs" class="note" style="margin:0"></span></div>
+          <div class="row"><button class="btn" id="dl" type="button">PNG indir</button><button class="btn o" id="rs" type="button">Sıfırla</button></div>
+        </div>
+        <p class="note">İlk kullanımda yapay zekâ modeli indirilir, birkaç saniye sürebilir. Sonraki kullanımlar hızlıdır. En iyi sonucu insan fotoğraflarında verir.</p>
+      </div>
+      <div class="view" id="view"><p>Sonuç burada görünecek. Şeffaf alanlar damalı görünür.</p><canvas id="cv" hidden></canvas></div>
+    </div>
+
+    <div class="card converter">
+      <h3>Dosya dönüştürücü</h3>
+      <p class="subline">Çıktı türünü seç. Videodan ses çıkarabilir veya ses dosyasını dalga görüntüsüyle videoya dönüştürebilirsin.</p>
+      <div class="conv-tabs" role="group" aria-label="Çıktı türü">
+        <button type="button" data-conv-kind="image" aria-pressed="true">Görsel</button>
+        <button type="button" data-conv-kind="audio" aria-pressed="false">Ses çıktısı</button>
+        <button type="button" data-conv-kind="video" aria-pressed="false">Video çıktısı</button>
+      </div>
+      <div class="conv-drop" id="convDrop" tabindex="0" role="button" aria-label="Dönüştürülecek dosyayı seç">
+        <b>Dosyanı buraya sürükle veya seçmek için tıkla</b><br>
+        <span id="convAccepted" class="note">PNG, JPG, WEBP, BMP</span>
+      </div>
+      <input id="convFile" type="file" hidden accept="image/png,image/jpeg,image/webp,image/bmp">
+      <div class="conv-info" id="convInfo">Henüz dosya seçilmedi.</div>
+      <div class="conv-controls">
+        <div><label for="convFormat">Dönüştürülecek format</label><select id="convFormat">
+          <option value="image/png">PNG</option><option value="image/jpeg">JPG</option><option value="image/webp">WEBP</option>
+        </select></div>
+        <div id="convQualityWrap"><label for="convQuality">Görsel kalitesi: <span id="convQualityValue">%92</span></label><input id="convQuality" type="range" min="10" max="100" value="92" style="width:100%;accent-color:var(--pink)"></div>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn" id="convStart" type="button" disabled>Dönüştür</button>
+        <button class="btn o" id="convReset" type="button">Temizle</button>
+        <a class="btn o" id="convDownload" hidden>Dosyayı indir</a>
+      </div>
+      <div class="conv-progress" id="convProgress"><span id="convBar"></span></div>
+      <div class="conv-status" id="convStatus" role="status" aria-live="polite"></div>
+      <p class="note">Görseller tarayıcında dönüştürülür. Ses ve video işlemleri için FFmpeg motoru ilk kullanımda internetten yüklenir. Büyük dosyalar cihazına göre zaman alabilir.</p>
+    </div>
+    <div class="card converter">
+      <h3>Vokal ayırıcı</h3>
+      <p class="subline">Vokali ve müziği ayır, iki sonucu dinle ve beğendiğini WAV olarak indir.</p>
+      <label for="vocalFile">Ses dosyası</label>
+      <input id="vocalFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac">
+      <div style="margin-top:12px">
+        <label for="vocalEngine">İşleme yöntemi</label>
+        <select id="vocalEngine">
+          <option value="browser">Tarayıcıda stereo ayrım</option>
+          <option value="model" disabled>Yapay zekâ · Demucs</option>
+        </select>
+        <p class="note" id="vocalEngineNote">Tarayıcı yöntemi sesini sunucuya göndermez. Stereo dosya gerektirir.</p>
+      </div>
+      <div style="margin-top:12px">
+        <label for="vocalStrength">Ayırma düzeyi</label>
+        <select id="vocalStrength">
+          <option value="0.7">Hafif</option>
+          <option value="1.2" selected>Dengeli</option>
+          <option value="1.8">Sıkı</option>
+        </select>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn" id="vocalStart" type="button">Ayır</button>
+        <a class="btn o" id="vocalDownload" hidden>Vokali indir</a>
+        <a class="btn o" id="musicDownload" hidden>Arka planı indir</a>
+      </div>
+      <p class="conv-status" id="vocalStatus" role="status" aria-live="polite"></p>
+      <div id="vocalPreviews" hidden>
+        <div class="conv-controls">
+          <div><label for="originalPlayer">Orijinal kayıt</label><audio id="originalPlayer" controls preload="none" style="width:100%"></audio></div>
+          <div><label for="vocalPlayer">Vokal önizleme</label><audio id="vocalPlayer" controls preload="none" style="width:100%"></audio></div>
+          <div><label for="musicPlayer">Müzik önizleme</label><audio id="musicPlayer" controls preload="none" style="width:100%"></audio></div>
+        </div>
+      </div>
+      <p class="note">Tarayıcı yönteminde merkezdeki enstrümanlar vokale karışabilir. Ayırma düzeyi tarayıcı yöntemini etkiler.</p>
+    </div>
+  </section>
+
+  <section id="preset">
+    <h2>Editör malzemeleri</h2>
+    <p class="sub">Edit çalışmalarında kullanabileceğin fontları ve ses efektlerini incele.</p>
+    <div class="fl" id="fl2" role="group" aria-label="Malzeme türü">
+      <button type="button" data-t="all" aria-pressed="true">Hepsi</button>
+      <button type="button" data-t="font" aria-pressed="false">Font</button>
+    </div>
+    <div class="presets" id="presets"></div>
+  </section>
+
+  <section id="hakkimda">
+    <h2>HAKKIMDA | PATRONEDİTLO</h2>
+    <div class="card about">
+      <h3>Ben PatronEditLo</h3>
+      <p>Video editörlüğüyle ilgileniyorum. Özellikle Kick yayıncılarına özel editler ve futbol editleri hazırlıyorum. Amacım her videoda kendi tarzımı yansıtmak, kaliteli işler ortaya çıkarmak ve kendimi sürekli geliştirmek.</p>
+    </div>
+    <div class="kick">
+      <div class="card">
+        <h3>İçerik Ürettiğim Platformlar</h3>
+        <ul class="al">
+          <li><b>Kick:</b> Yayıncılara özel editler.</li>
+          <li><b>Instagram:</b> Futbol editleri.</li>
+          <li><b>YouTube:</b> Futbol içerikleri ve editler.</li>
+          <li><b>TikTok:</b> Futbol editleri.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Hedefim</h3>
+        <p>Kendimi editörlük alanında geliştirmek, daha geniş kitlelere ulaşmak ve PatronEditLo ismini daha fazla kişiye tanıtmak.</p>
+        <p style="margin-top:10px"><b style="color:var(--ink)">Benim için edit sadece video hazırlamak değil, bir tarz ve imza oluşturmaktır.</b></p>
+      </div>
+    </div>
+    <a class="btn" id="kickcta" href="#" target="_blank" rel="noopener">Instagram’dan ulaş</a>
+  </section>
+
+  <section id="topluluk">
+    <div class="disc">
+      <h2>Discord’a katıl</h2>
+      <p>Çalışmalarını paylaş, soru sor, yeni presetleri ilk sen al.</p>
+      <a class="btn" id="dc2" href="#" target="_blank" rel="noopener">Sunucuya gir</a>
+    </div>
+  </section>
+  <footer>© 2026 PATRONEDİTLO TOOLBOX</footer>
+</div>
+<div class="mo" id="mo" hidden><div class="mb" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mh"><h2 id="mt"></h2><button class="tgl" id="mx" type="button" aria-label="Kapat">Kapat</button></div><div id="mbody"></div></div></div>
+<div id="toast" role="status"></div>
+<script>
+(async function(){
+  /* ====== BURAYI KENDİ BİLGİLERİNLE DEĞİŞTİR ====== */
+  var CONFIG={
+    links:{
+      instagram:'https://www.instagram.com/patroneditlo.aep/',
+      youtube:'https://www.youtube.com/@PatronEditLo',
+      tiktok:'https://www.tiktok.com/@patroneditlo',
+      discord:'https://discord.gg/xYrHHB6r6'
+    },
+    presets:[
+      {name:'Yazı Fontları',desc:'Yazını yaz, fontları dene, beğendiğini indir.',ext:'.ttf',type:'font',url:'',c:['#f5b83d','#e0236f']},
+      
+    ]
+  };
+  var FONTS=['Bebas Neue','Anton','Oswald','Pacifico','Lobster','Bangers','Righteous','Russo One','Staatliches','Caveat','Dancing Script','Archivo Black','Bungee','Rubik Mono One'];
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    try {
+      var response = await fetch('/api/site', { credentials: 'same-origin' });
+      if (response.status === 401) { location.replace('/'); return; }
+      if (!response.ok) throw new Error('İçerik yüklenemedi');
+      var content = await response.json();
+      CONFIG.links = content.links;
+      CONFIG.presets = content.presets;
+      FONTS = content.fonts;
+    } catch (error) {
+      console.warn('Varsayılan site içeriği kullanılıyor.', error);
+    }
+  }
+  /* ================================================ */
+  function $(i){return document.getElementById(i)}
+  function toast(m){var e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){e.classList.remove('on')},2200)}
+  function safe(u){return typeof u==='string'&&/^https:\/\//.test(u)?u:''}
+
+  /* sosyal düğmeler */
+  var ic={
+    instagram:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6"/></svg>',
+    youtube:'<svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></svg>',
+    tiktok:'<svg viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2 4.2 5 4.5"/></svg>',
+    discord:'<svg viewBox="0 0 24 24"><path d="M5 7c2-1.3 4-2 7-2s5 .7 7 2c1.6 3 2.3 6 2 10-1.6 1.2-3.2 1.9-5 2.3l-1-2a11 11 0 0 1-6 0l-1 2c-1.800-.4-3.400-1.100-5-2.300-.3-4 .4-7 2-10z"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/></svg>'
+  };
+  var meta=[['instagram','Instagram','linear-gradient(135deg,#f58529,#dd2a7b 55%,#8134af)'],['youtube','YouTube','#e62117'],['tiktok','TikTok','#111'],['discord','Discord','#5865f2']];
+  meta.forEach(function(m){
+    var u=safe(CONFIG.links[m[0]]),a=document.createElement('a');
+    a.innerHTML=ic[m[0]]+'<span>'+m[1]+'</span>';
+    if(u){a.href=u;a.target='_blank';a.rel='noopener'}else{a.href='#';a.addEventListener('click',function(e){e.preventDefault();toast('Bağlantı yakında eklenecek')})}
+    $('soc').appendChild(a);
+  });
+  var d2=safe(CONFIG.links.discord);if(d2)$('dc2').href=d2;else $('dc2').addEventListener('click',function(e){e.preventDefault();toast('Bağlantı yakında eklenecek')});
+
+
+  /* malzemeler */
+  var sfxFiles=[];
+  var TYPE_LABELS={font:'Font',preset:'Preset',overlay:'Overlay',sfx:'SFX',pack:'Paket'};
+  var BT={font:'Fontları dene',preset:'İndir / Aç',overlay:'İndir / Aç',sfx:'İndir / Aç',pack:'İndir / Aç'};
+  var tl={font:'Aa',preset:'Pr',overlay:'Ov',sfx:'Fx',pack:'Pk'};
+  var activeFilter='all';
+  function renderFilters(){
+    var fl=$('fl2');fl.innerHTML='';
+    var types=['all'];
+    CONFIG.presets.forEach(function(p){if(p.type&&types.indexOf(p.type)===-1)types.push(p.type)});
+    if(types.indexOf('sfx')===-1)types.push('sfx');
+    types.forEach(function(t){
+      var btn=document.createElement('button');btn.type='button';btn.dataset.t=t;
+      btn.textContent=t==='all'?'Hepsi':(TYPE_LABELS[t]||t);
+      btn.setAttribute('aria-pressed',String(activeFilter===t));
+      btn.addEventListener('click',function(){activeFilter=t;renderFilters();renderItems(t)});
+      fl.appendChild(btn);
+    });
+  }
+  function renderItems(f){
+    var box=$('presets');box.innerHTML='';
+    CONFIG.presets.forEach(function(p){
+      if(f!=='all'&&p.type!==f)return;
+      var c=document.createElement('div');c.className='card pr';
+      var th=document.createElement('div');th.className='th';
+      var c0=(p.c&&p.c[0])||'#485ba8',c1=(p.c&&p.c[1])||'#2b355c';
+      th.style.setProperty('background','linear-gradient(135deg,'+c0+','+c1+')','important');
+      var b=document.createElement('b');b.textContent=tl[p.type]||'Ae';
+      var i=document.createElement('i');i.textContent=p.ext||'';
+      th.appendChild(b);th.appendChild(i);
+      var h=document.createElement('h3');h.textContent=p.name;
+      var d=document.createElement('p');d.textContent=p.desc||'';
+      var u=safe(p.url);
+      if(p.type==='font'&&!u){
+        var a=document.createElement('button');a.type='button';a.className='btn';a.textContent=BT.font;
+        a.addEventListener('click',function(){openM('font')});
+        c.appendChild(th);c.appendChild(h);c.appendChild(d);c.appendChild(a);
+      }else if(u){
+        var ln=document.createElement('a');ln.className='btn';ln.textContent=BT[p.type]||'Aç';
+        ln.href=u;ln.target='_blank';ln.rel='noopener noreferrer';ln.style.textAlign='center';
+        c.appendChild(th);c.appendChild(h);c.appendChild(d);c.appendChild(ln);
+      }else{
+        var btn=document.createElement('button');btn.type='button';btn.className='btn';btn.textContent=BT[p.type]||'Aç';
+        btn.addEventListener('click',function(){toast('Bağlantı yakında eklenecek')});
+        c.appendChild(th);c.appendChild(h);c.appendChild(d);c.appendChild(btn);
+      }
+      box.appendChild(c);
+    });
+    if(f==='all'||f==='sfx'){
+      var card=el('div','card pr'),banner=el('div','th');
+      banner.style.setProperty('background','linear-gradient(135deg,#485ba8,#2b355c)','important');
+      banner.appendChild(el('b','','SFX'));banner.appendChild(el('i','',String(sfxFiles.length)));
+      card.appendChild(banner);card.appendChild(el('h3','','Ses Efektleri'));
+      card.appendChild(el('p','','Ses efektlerini dinle ve projelerin için indir.'));
+      var button=el('button','btn','Sesleri aç');button.type='button';button.onclick=function(){openM('sfx')};
+      card.appendChild(button);box.appendChild(card);
+    }
+  }
+  renderFilters();
+  renderItems('all');
+  async function refreshSfx(){
+    try{
+      var response=await fetch('/api/sfx-files');
+      if(!response.ok)return;
+      sfxFiles=(await response.json()).files||[];
+      renderItems(activeFilter);
+      if(!$('mo').hidden&&$('mt').textContent==='Ses Efektleri')sfxList($('mbody'));
+    }catch(error){console.warn('Ses listesi yüklenemedi.',error)}
+  }
+  refreshSfx();
+  if(window.EventSource){
+    var sfxEvents=new EventSource('/api/sfx-events');
+    sfxEvents.addEventListener('changed',refreshSfx);
+    sfxEvents.addEventListener('open',refreshSfx);
+  }
+  function sfxList(body){
+    body.innerHTML='';
+    if(!sfxFiles.length){body.appendChild(el('p','note','Henüz ses efekti yüklenmedi.'));return}
+    var grid=el('div','ig');
+    sfxFiles.forEach(function(file){
+      var card=el('div','it');card.appendChild(el('h4','',file.name));
+      var audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=file.url;
+      audio.addEventListener('play',function(){grid.querySelectorAll('audio').forEach(function(a){if(a!==audio)a.pause()})});
+      card.appendChild(audio);
+      var link=el('a','btn','Dosyayı indir');link.href=file.url;link.download=file.file;card.appendChild(link);grid.appendChild(card);
+    });
+    body.appendChild(grid);
+  }
+  var kc=safe(CONFIG.links.instagram);if(kc)$('kickcta').href=kc;else $('kickcta').addEventListener('click',function(e){e.preventDefault();toast('Bağlantı yakında eklenecek')});
+
+  /* pencereler */
+  function okSrc(x){return /^(https:\/\/|[\w\-.\/%()]+$)/.test(x||'')}
+  function lnk(a,u){if(okSrc(u)){a.href=u;a.download='';a.target='_blank';a.rel='noopener'}else{a.href='#';a.addEventListener('click',function(e){e.preventDefault();toast('Bu dosya yakında eklenecek')})}}
+  function saveBlob(b,name){
+    if(dlApi){dlApi.save({filename:name,data:b}).then(function(){toast('Kaydedildi')},function(e){if(!e||e.code!=='declined')toast('Kaydedilemedi')});return}
+    var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
+  }
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
+
+  async function fonts(b){
+    b.textContent='Fontlar yükleniyor…';
+    var files=[];
+    try {
+      var response=await fetch('/api/font-files');
+      if(response.ok)files=(await response.json()).files||[];
+    } catch(error) { console.warn('Font dosyaları yüklenemedi.',error); }
+    b.innerHTML='';
+    var normalize=function(s){return s.toLowerCase().replace(/[^a-z0-9]/g,'')};
+    var googleFonts=['Bebas Neue','Anton','Oswald','Pacifico','Lobster','Bangers','Righteous','Russo One','Staatliches','Caveat','Dancing Script','Archivo Black','Bungee','Rubik Mono One'];
+    var names=FONTS.slice();
+    files.forEach(function(file){if(!names.some(function(n){return normalize(n)===normalize(file.name)}))names.push(file.name)});
+    if(!$('gf')){var l=el('link');l.id='gf';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?'+googleFonts.map(function(f){return 'family='+f.replace(/ /g,'+')}).join('&')+'&display=swap';document.head.appendChild(l)}
+    var i=el('input');i.type='text';i.maxLength=40;i.value='PatronEditLo';i.placeholder='Yazını yaz…';i.setAttribute('aria-label','Yazını yaz');b.appendChild(i);
+    var g=el('div','ig'),pv=[];g.style.marginTop='14px';
+    names.forEach(function(f,index){
+      var c=el('div','it');c.appendChild(el('h4','',f));
+      var file=files.find(function(x){return normalize(x.name)===normalize(f)});
+      var d=el('div','ft',i.value);
+      if(file){
+        var family='LocalFont'+index;
+        if(window.FontFace){
+          var face=new FontFace(family,'url('+JSON.stringify(file.url)+')');
+          face.load().then(function(loaded){document.fonts.add(loaded)}).catch(function(){});
+        }
+        d.style.fontFamily=family+',sans-serif';
+      } else if(googleFonts.indexOf(f)!==-1) d.style.fontFamily="'"+f+"',sans-serif";
+      pv.push(d);c.appendChild(d);
+      if(file){
+        var a=el('a','btn','Dosyayı indir');a.href=file.url;a.download=file.file;c.appendChild(a);
+      } else if(googleFonts.indexOf(f)!==-1){
+        var a=el('a','btn','Google Fonts’ta aç');a.href='https://fonts.google.com/specimen/'+f.replace(/ /g,'+');a.target='_blank';a.rel='noopener';c.appendChild(a);
+      } else {
+        c.appendChild(el('p','note','Font dosyası henüz eklenmedi.'));
+      }
+      g.appendChild(c);
+    });
+    i.addEventListener('input',function(){pv.forEach(function(d){d.textContent=i.value||'PatronEditLo'})});
+    b.appendChild(g);
+  }
+  var MT={auth:'Hesap',font:'Yazı Fontları',sfx:'Ses Efektleri'};
+  function openM(t){if(t!=='font' && t!=='auth' && t!=='sfx')return;$('mt').textContent=MT[t];var b=$('mbody');b.innerHTML='';$('mo').hidden=false;(t==='font'?fonts:t==='sfx'?sfxList:authM)(b)}
+  function closeM(){$('mbody').innerHTML='';$('mo').hidden=true}
+  $('mx').addEventListener('click',closeM);
+  $('mo').addEventListener('click',function(e){if(e.target===this)closeM()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('mo').hidden)closeM()});
+
+  /* giriş ve kayıt (sunucu oturumu) */
+  var cur=null;
+  function isOwner(){return !!(cur&&cur.isOwner)}
+  function alabel(){var el=$('auth');if(!el)return;var n=cur?(cur.name||cur.email||'Hesap').split(' ')[0]:'Hesap';el.textContent=n.length>14?n.slice(0,13)+'…':n}
+  function dt(t){try{return t?new Date(t).toLocaleString('tr-TR'):'-'}catch(x){return '-'}}
+  async function users(b){
+    b.innerHTML='';b.appendChild(el('p','note','Yükleniyor…'));
+    try{
+      var res=await fetch('/api/admin/users',{credentials:'same-origin'});
+      var data=await res.json().catch(function(){return {}});
+      if(!res.ok)throw new Error(data.error||'Liste açılamadı.');
+      var list=Array.isArray(data.users)?data.users:[];
+      b.innerHTML='';b.appendChild(el('p','note','Toplam kullanıcı: '+list.length));
+      var w=el('div'),t=el('table','tb'),h=el('tr');w.style.overflowX='auto';
+      ['Ad','E-posta','Kayıt','Son giriş'].forEach(function(x){h.appendChild(el('th','',x))});t.appendChild(h);
+      list.forEach(function(x){var r=el('tr');[x.name||'-',x.email||'-',dt(x.createdAt),dt(x.lastLogin)].forEach(function(y){r.appendChild(el('td','',y))});t.appendChild(r)});
+      w.appendChild(t);b.appendChild(w);
+    }catch(e){b.innerHTML='';b.appendChild(el('p','note','Liste açılamadı: '+(e&&e.message?e.message:e)))}
+  }
+  function profile(b){
+    b.appendChild(el('h3','',(cur&&cur.name)||'Hesabım'));b.appendChild(el('p','note',(cur&&cur.email)||''));
+    var r=el('div','row'),o=el('button','btn o','Çıkış yap');r.style.marginTop='14px';o.type='button';
+    o.onclick=async function(){
+      await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});
+      location.replace('/');
+    };
+    r.appendChild(o);
+    if(isOwner()){var u=el('button','btn','Kullanıcıları gör');u.type='button';u.onclick=function(){users(b)};r.appendChild(u)}
+    b.appendChild(r);
+  }
+  function authM(b){
+    if(cur){profile(b);return}
+    b.innerHTML='<p class="note">Oturumun kapalı. Devam etmek için yeniden giriş yap.</p>';
+    var btn=el('button','btn','Giriş sayfasına git');btn.type='button';btn.onclick=function(){location.replace('/')};b.appendChild(btn);
+  }
+  if($('auth'))$('auth').addEventListener('click',function(){openM('auth')});
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    fetch('/api/auth/me',{credentials:'same-origin'}).then(async function(res){
+      if(res.status===401){location.replace('/');return}
+      var data=await res.json().catch(function(){return {}});
+      cur=data.user||null;alabel();
+    }).catch(function(e){console.error(e)});
+  }
+
+  /* tema */
+  function isDark(){var r=document.documentElement;return r.dataset.theme!=='light'}
+  function label(){var dk=isDark();$('tt').textContent=dk?'Gündüz modu':'Gece modu'}
+  try{var st=localStorage.getItem('pe-theme');if(st)document.documentElement.dataset.theme=st}catch(x){}
+  label();
+  $('theme').addEventListener('click',function(){var n=isDark()?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('pe-theme',n)}catch(x){}label()});
+
+  /* arka plan kaldırıcı */
+  var cv=$('cv'),cx=cv.getContext('2d'),hasR=false,dlApi=null,seg=null,busy=false;
+  function show(){cv.hidden=false;var p=$('view').querySelector('p');if(p)p.hidden=true}
+  async function getSeg(){
+    if(seg)return seg;
+    var urls=['https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1','https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2'],errs=[];
+    for(var i=0;i<urls.length;i++){
+      try{
+        var T=await import(urls[i]);
+        seg=await T.pipeline('background-removal','Xenova/modnet',{progress_callback:function(p){if(p&&p.status==='progress'&&p.progress!=null)$('bgs').textContent='Model indiriliyor… %'+Math.round(p.progress)}});
+        return seg;
+      }catch(e){console.error(e);errs.push((e&&e.message)?e.message:String(e))}
+    }
+    throw new Error(errs.join(' | '));
+  }
+  async function load(f){
+    if(!f||!/^image\//.test(f.type)){toast('Lütfen bir görsel seçin');return}
+    if(busy){toast('Bir işlem sürüyor, bekle');return}
+    busy=true;hasR=false;var u=URL.createObjectURL(f);
+    try{
+      $('bgs').textContent='Model hazırlanıyor… (ilk seferde biraz sürer)';
+      var sg=await getSeg();
+      $('bgs').textContent='Arka plan kaldırılıyor…';
+      var out=await sg(u);if(Array.isArray(out))out=out[0];
+      if(out.channels!==4)throw new Error('Beklenmeyen sonuç');
+      cv.width=out.width;cv.height=out.height;
+      cx.putImageData(new ImageData(new Uint8ClampedArray(out.data),out.width,out.height),0,0);
+      show();hasR=true;$('bgs').textContent='Hazır! İndirebilirsin.';
+    }catch(e){
+      console.error(e);seg=null;
+      $('bgs').textContent='Model yüklenemedi: '+(e&&e.message?e.message:e);
+      toast('Hata oldu, internetini kontrol edip tekrar dene');
+    }
+    URL.revokeObjectURL(u);busy=false;
+  }
+  $('drop').addEventListener('click',function(){$('file').click()});
+  $('drop').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
+  $('file').addEventListener('change',function(){load(this.files[0])});
+  $('drop').addEventListener('dragover',function(e){e.preventDefault();this.classList.add('on')});
+  $('drop').addEventListener('dragleave',function(){this.classList.remove('on')});
+  $('drop').addEventListener('drop',function(e){e.preventDefault();this.classList.remove('on');load(e.dataTransfer.files[0])});
+  $('rs').addEventListener('click',function(){if(busy)return;hasR=false;cv.hidden=true;$('view').querySelector('p').hidden=false;$('file').value='';$('bgs').textContent=''});
+  $('dl').addEventListener('click',function(){
+    if(!hasR){toast('Önce bir fotoğraf seçin');return}
+    cv.toBlob(function(b){saveBlob(b,'patroneditlo-seffaf.png')},'image/png');
+  });
+
+  /* Dosya dönüştürücü */
+  (function(){
+    var kind='image',chosen=null,ff=null,ffLoading=null,busy=false,resultUrl=null;
+    var specs={
+      image:{accept:'image/png,image/jpeg,image/webp,image/bmp',label:'PNG, JPG, WEBP, BMP',formats:[['image/png','PNG'],['image/jpeg','JPG'],['image/webp','WEBP']]},
+      audio:{accept:'audio/*,video/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.mp4,.webm,.mov,.mkv,.avi',label:'Ses veya video · MP3, WAV, OGG, M4A, MP4, WEBM, MOV, MKV, AVI',formats:[['mp3','MP3'],['wav','WAV'],['ogg','OGG']]},
+      video:{accept:'audio/*,video/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.mp4,.webm,.mov,.mkv,.avi',label:'Ses veya video · MP3, WAV, OGG, M4A, MP4, WEBM, MOV, MKV, AVI',formats:[['mp4','MP4'],['webm','WEBM'],['mov','MOV']]}
+    };
+    var tabs=document.querySelectorAll('[data-conv-kind]'),file=$('convFile'),drop=$('convDrop'),format=$('convFormat');
+    function status(msg,type){var el=$('convStatus');el.textContent=msg;el.className='conv-status'+(type?' '+type:'')}
+    function progress(v){$('convProgress').style.display=v===null?'none':'block';$('convBar').style.width=(v||0)+'%'}
+    function clearResult(){
+      if(resultUrl){URL.revokeObjectURL(resultUrl);resultUrl=null}
+      var link=$('convDownload');link.hidden=true;link.removeAttribute('href');link.removeAttribute('download');
+    }
+    function setKind(k){
+      if(busy)return;
+      clearResult();
+      kind=k;chosen=null;file.value='';$('convInfo').textContent='Henüz dosya seçilmedi.';$('convStart').disabled=true;status('');progress(null);
+      tabs.forEach(function(t){t.setAttribute('aria-pressed',String(t.dataset.convKind===k))});
+      file.accept=specs[k].accept;$('convAccepted').textContent=specs[k].label;
+      format.innerHTML=specs[k].formats.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join('');
+      $('convQualityWrap').style.display=k==='image'?'block':'none';
+    }
+    tabs.forEach(function(t){t.addEventListener('click',function(){setKind(t.dataset.convKind)})});
+    function choose(f){
+      if(!f||busy)return;
+      if(kind==='image'&&!/^image\//i.test(f.type)){status('Lütfen bir görsel dosyası seç.','error');return}
+      if(kind!=='image'&&!isAudio(f)&&!isVideo(f)){status('Lütfen bir ses veya video dosyası seç.','error');return}
+      clearResult();chosen=f;$('convInfo').textContent=f.name+' · '+(f.size/1024/1024).toFixed(2)+' MB';$('convStart').disabled=false;status('');progress(null);
+    }
+    drop.addEventListener('click',function(){file.click()});
+    drop.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();file.click()}});
+    file.addEventListener('change',function(){choose(this.files[0])});
+    ['dragenter','dragover'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('on')})});
+    ['dragleave','drop'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('on')})});
+    drop.addEventListener('drop',function(e){choose(e.dataTransfer.files[0])});
+    $('convQuality').addEventListener('input',function(){$('convQualityValue').textContent='%'+this.value});
+    $('convReset').addEventListener('click',function(){if(busy)return;clearResult();chosen=null;file.value='';$('convInfo').textContent='Henüz dosya seçilmedi.';$('convStart').disabled=true;status('');progress(null)});
+    function download(blob,name){
+      clearResult();resultUrl=URL.createObjectURL(blob);
+      var a=$('convDownload');a.href=resultUrl;a.download=name;a.hidden=false;
+    }
+    function outputName(ext){return chosen.name.replace(/\.[^.]+$/,'')+'.'+ext}
+    function isAudio(f){return /^audio\//i.test(f.type)||/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(f.name)}
+    function isVideo(f){return /^video\//i.test(f.type)||/\.(mp4|webm|mov|mkv|avi)$/i.test(f.name)}
+    async function imageConvert(){
+      var bmp=await createImageBitmap(chosen),canvas=document.createElement('canvas');canvas.width=bmp.width;canvas.height=bmp.height;
+      var context=canvas.getContext('2d');context.drawImage(bmp,0,0);bmp.close();
+      var mime=format.value,blob=await new Promise(function(resolve,reject){canvas.toBlob(function(b){b?resolve(b):reject(new Error('Bu görsel formatı oluşturulamadı.'))},mime,Number($('convQuality').value)/100)});
+      download(blob,outputName(mime==='image/jpeg'?'jpg':mime.split('/')[1]));progress(100);status('Dönüştürme tamamlandı. Dosyayı indirebilirsin.','success');
+    }
+    async function getFF(){
+      if(ff)return ff;if(ffLoading)return ffLoading;
+      ffLoading=(async function(){
+        status('Ses/video dönüştürme motoru yükleniyor. İlk kullanımda biraz bekleyebilirsin.');
+        var lib=await import('https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');
+        var util=await import('https://unpkg.com/@ffmpeg/util@0.12.1/dist/esm/index.js');
+        var engine=new lib.FFmpeg(),base='https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd';
+        engine.on('progress',function(o){progress(Math.round(Math.max(0,Math.min(1,o.progress||0))*100))});
+        await engine.load({coreURL:await util.toBlobURL(base+'/ffmpeg-core.js','text/javascript'),wasmURL:await util.toBlobURL(base+'/ffmpeg-core.wasm','application/wasm')});
+        ff=engine;return engine;
+      })();
+      try{return await ffLoading}finally{ffLoading=null}
+    }
+    async function avConvert(){
+      var engine=await getFF(),ext=(chosen.name.split('.').pop()|| (kind==='audio'?'mp3':'mp4')).toLowerCase().replace(/[^a-z0-9]/g,''),out=format.value;
+      var input='patron-input.'+ext,output='patron-output.'+out;
+      status('Dosya dönüştürülüyor. Lütfen sayfayı kapatma.');progress(0);
+      await engine.writeFile(input,new Uint8Array(await chosen.arrayBuffer()));
+      var args=['-i',input];
+      if(kind==='audio'||['mp3','wav','ogg'].indexOf(out)!==-1){
+        args.push('-vn');
+        if(out==='mp3')args.push('-codec:a','libmp3lame');
+        if(out==='ogg')args.push('-codec:a','libvorbis');
+        if(out==='wav')args.push('-codec:a','pcm_s16le');
+      }else{
+        if(isAudio(chosen)&&!isVideo(chosen)){
+          args.push('-filter_complex','[0:a]showwaves=s=1280x720:mode=line:rate=25:colors=0x7187cf,format=yuv420p[v]','-map','[v]','-map','0:a','-shortest');
+        }
+        if(out==='mp4')args.push('-c:v','libx264','-c:a','aac','-pix_fmt','yuv420p');
+        if(out==='webm')args.push('-c:v','libvpx','-c:a','libvorbis');
+        if(out==='mov')args.push('-c:v','libx264','-c:a','aac');
+      }
+      args.push(output);var code=await engine.exec(args);
+      if(code!==0)throw new Error('Bu dosya/format dönüştürülemedi. Başka bir format deneyebilirsin.');
+      var data=await engine.readFile(output),mime=out==='mp3'?'audio/mpeg':out==='wav'?'audio/wav':out==='ogg'?'audio/ogg':out==='webm'?'video/webm':out==='mov'?'video/quicktime':'video/mp4';
+      download(new Blob([data],{type:mime}),outputName(out));
+      try{await engine.deleteFile(input);await engine.deleteFile(output)}catch(e){}
+      progress(100);status('Dönüştürme tamamlandı. Dosyayı indirebilirsin.','success');
+    }
+    $('convStart').addEventListener('click',async function(){
+      if(!chosen||busy)return;busy=true;clearResult();this.disabled=true;
+      tabs.forEach(function(t){t.disabled=true});format.disabled=true;$('convReset').disabled=true;
+      status('');progress(0);
+      try{if(kind==='image')await imageConvert();else await avConvert()}
+      catch(e){console.error(e);status(e&&e.message?e.message:'Dönüştürme sırasında hata oluştu.','error')}
+      finally{busy=false;this.disabled=!chosen;tabs.forEach(function(t){t.disabled=false});format.disabled=false;$('convReset').disabled=false}
+    });
+  })();
+
+  (function(){
+    var urls=[];
+    function clear(){
+      ['originalPlayer','vocalPlayer','musicPlayer'].forEach(function(id){var p=$(id);p.pause();p.removeAttribute('src');p.load()});
+      $('vocalPreviews').hidden=true;
+      urls.forEach(function(url){URL.revokeObjectURL(url)});urls=[];
+      ['vocalDownload','musicDownload'].forEach(function(id){$(id).hidden=true;$(id).removeAttribute('href')});
+    }
+    function wav(channels,rate){
+      var count=channels.length,length=channels[0].length;
+      var buffer=new ArrayBuffer(44+length*count*2),view=new DataView(buffer);
+      function text(offset,s){for(var i=0;i<s.length;i++)view.setUint8(offset+i,s.charCodeAt(i))}
+      text(0,'RIFF');view.setUint32(4,36+length*count*2,true);text(8,'WAVE');text(12,'fmt ');
+      view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,count,true);
+      view.setUint32(24,rate,true);view.setUint32(28,rate*count*2,true);
+      view.setUint16(32,count*2,true);view.setUint16(34,16,true);text(36,'data');view.setUint32(40,length*count*2,true);
+      var offset=44;
+      for(var i=0;i<length;i++)for(var c=0;c<count;c++){
+        var sample=Math.max(-1,Math.min(1,channels[c][i]));
+        view.setInt16(offset,sample<0?sample*32768:sample*32767,true);offset+=2;
+      }
+      return new Blob([buffer],{type:'audio/wav'});
+    }
+    function link(id,blob,name){
+      var url=URL.createObjectURL(blob);urls.push(url);
+      var a=$(id);a.href=url;a.download=name;a.hidden=false;
+      var player=$(id==='vocalDownload'?'vocalPlayer':'musicPlayer');
+      player.src=url;$('vocalPreviews').hidden=false;
+    }
+    var players=['originalPlayer','vocalPlayer','musicPlayer'];
+    players.forEach(function(id){
+      $(id).addEventListener('play',function(){
+        var current=$(id);
+        players.forEach(function(other){
+          if(other===id)return;
+          var player=$(other);
+          if(!player.paused){
+            var time=player.currentTime;player.pause();
+            if(Number.isFinite(current.duration))current.currentTime=Math.min(time,current.duration);
+          }
+        });
+      });
+    });
+    function original(file){
+      var url=URL.createObjectURL(file);urls.push(url);$('originalPlayer').src=url;
+    }
+    function engineNote(){
+      var model=$('vocalEngine').value==='model';
+      $('vocalEngineNote').textContent=model
+        ? 'Dosya sunucuya gönderilir. Demucs modeli ilk kullanımda indirilebilir. İşlem birkaç dakika sürebilir.'
+        : 'Tarayıcı yöntemi sesini sunucuya göndermez. Stereo dosya gerektirir.';
+      $('vocalStrength').disabled=model;
+    }
+    $('vocalEngine').addEventListener('change',engineNote);
+    fetch('/api/vocal-model').then(function(r){return r.ok?r.json():null}).then(function(data){
+      if(data&&data.available){
+        $('vocalEngine').querySelector('[value="model"]').disabled=false;
+        $('vocalEngine').value='model';engineNote();
+      }
+    }).catch(function(){});
+    async function modelSeparate(file,base,status){
+      status.textContent='Dosya sunucuya gönderiliyor ve Demucs ile işleniyor…';
+      var response=await fetch('/api/vocal-separate?'+new URLSearchParams({name:file.name}),{method:'POST',body:file});
+      var data=await response.json();
+      if(!response.ok)throw new Error(data.error||'Model işlemi başarısız.');
+      var stems=await Promise.all(['voice','music'].map(async function(stem){
+        var r=await fetch('/api/vocal-results/'+data.id+'/'+stem);
+        if(!r.ok)throw new Error('Sonuç yüklenemedi.');
+        return await r.blob();
+      }));
+      link('vocalDownload',stems[0],base+'-vokal.wav');
+      link('musicDownload',stems[1],base+'-muzik.wav');
+    }
+    $('vocalFile').addEventListener('change',function(){clear();$('vocalStatus').textContent=''});
+    $('vocalStart').addEventListener('click',async function(){
+      var file=$('vocalFile').files[0],status=$('vocalStatus'),context;
+      if(!file){status.textContent='Önce bir ses dosyası seç.';return}
+      if(file.size>100*1024*1024){status.textContent='Dosya en fazla 100 MB olabilir.';return}
+      clear();this.disabled=true;$('vocalFile').disabled=true;$('vocalEngine').disabled=true;status.textContent='Ses işleniyor…';
+      try{
+        var base=file.name.replace(/\.[^.]+$/,'');
+        if($('vocalEngine').value==='model'){
+          await modelSeparate(file,base,status);
+          original(file);
+          status.textContent='Hazır. Vokali ve müziği dinleyip beğendiğini indirebilirsin.';
+          return;
+        }
+        var AudioCtx=window.AudioContext||window.webkitAudioContext;
+        if(!AudioCtx)throw new Error('Tarayıcı ses işlemeyi desteklemiyor.');
+        context=new AudioCtx();
+        var audio=await context.decodeAudioData(await file.arrayBuffer());
+        if(audio.numberOfChannels<2)throw new Error('Stereo bir ses dosyası seç.');
+        if(audio.duration>600)throw new Error('En fazla 10 dakikalık ses kullan.');
+        var left=audio.getChannelData(0).slice(),right=audio.getChannelData(1).slice(),rate=audio.sampleRate;
+        var strength=Number($('vocalStrength').value);
+        $('vocalStrength').disabled=true;
+        var result=await new Promise(function(resolve,reject){
+          var worker=new Worker('/vocal-worker.js');
+          worker.onmessage=function(event){
+            var data=event.data;
+            if(data.progress!=null){status.textContent='Frekanslar işleniyor… %'+data.progress;return}
+            worker.terminate();
+            if(data.error)reject(new Error(data.error));else resolve(data);
+          };
+          worker.onerror=function(){worker.terminate();reject(new Error('Ses işleyici başlatılamadı.'))};
+          worker.postMessage({left:left.buffer,right:right.buffer,rate:rate,strength:strength},[left.buffer,right.buffer]);
+        });
+        var voice=new Float32Array(result.voice),l=new Float32Array(result.left),r=new Float32Array(result.right);
+        link('vocalDownload',wav([voice],rate),base+'-vokal.wav');
+        link('musicDownload',wav([l,r],rate),base+'-arka-plan.wav');
+        original(file);
+        status.textContent='Hazır. Vokali ve müziği dinleyip beğendiğini indirebilirsin.';
+      }catch(error){status.textContent=error.message||'Ses işlenemedi.'}
+      finally{if(context)await context.close();this.disabled=false;$('vocalFile').disabled=false;$('vocalEngine').disabled=false;engineNote()}
+    });
+  })();
+ })();
+</script>
+</body>
+</html>

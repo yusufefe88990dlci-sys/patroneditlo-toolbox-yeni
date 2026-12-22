@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Giriş — PATRONEDİTLO TOOLBOX</title>
+<meta name="description" content="PatronEditLo Toolbox güvenli giriş sayfası.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;900&amp;family=Manrope:wght@400;500;700&amp;display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#111319;--panel:#1b1e27;--ink:#ffffff;--muted:#e0e3eb;
+  --line:#353a49;--pink:#485ba8;--danger:#ff6b8b;--ok:#3ad29f;
+  box-sizing:border-box;
+}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{
+  margin:0;min-height:100svh;display:grid;place-items:center;padding:22px;
+  background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;
+  background-image:
+    radial-gradient(600px 400px at 15% 15%,rgba(72,91,168,.2),transparent 70%),
+    radial-gradient(600px 400px at 85% 80%,rgba(114,134,203,.15),transparent 70%);
+}
+.gate-card{
+  width:min(100%,440px);padding:30px;background:var(--panel);
+  border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 80px #0005;
+}
+.gate-brand{font:900 22px Unbounded,sans-serif;text-align:center;margin:0 0 8px;letter-spacing:-.02em}
+.gate-sub{text-align:center;color:var(--muted);margin:0 0 22px;font-size:14.5px}
+.stack{display:grid;gap:12px}
+input[type=text],input[type=email],input[type=password]{
+  width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:11px;
+  background:var(--bg);color:var(--ink);font:16px Manrope,sans-serif;
+}
+input:focus-visible{outline:2px solid #7385c4;outline-offset:1px}
+.btn{
+  width:100%;background:#485ba8;color:#fff;border:1px solid #6678bd;border-radius:10px;
+  padding:12px 18px;font:700 15px Manrope,sans-serif;cursor:pointer;
+}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.o{background:var(--panel);color:#fff;border:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.tabs button{
+  padding:10px;border-radius:10px;border:1px solid var(--line);
+  background:var(--bg);color:var(--muted);font:700 14px Manrope,sans-serif;cursor:pointer;
+}
+.tabs button[aria-pressed=true]{background:#394676;color:#fff;border-color:#6678bd}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);line-height:1.45}
+.chk input{margin-top:3px;accent-color:#485ba8}
+.msg{margin:2px 0 0;font-size:13.5px;min-height:20px;color:var(--danger);text-align:center}
+.msg.ok{color:var(--ok)}
+.note{margin:16px 0 0;text-align:center;color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<main class="gate-card">
+  <h1 class="gate-brand">PATRONEDİTLO</h1>
+  <p class="gate-sub">Devam etmek için giriş yap veya hesap oluştur.</p>
+  <div class="tabs" role="tablist" aria-label="Giriş yöntemi">
+    <button type="button" id="tabIn" aria-pressed="true">Giriş yap</button>
+    <button type="button" id="tabUp" aria-pressed="false">Kayıt ol</button>
+  </div>
+  <form id="authForm" class="stack" novalidate>
+    <input type="text" id="name" placeholder="Adın" autocomplete="name" maxlength="80" hidden>
+    <input type="email" id="email" placeholder="E-posta" autocomplete="email" inputmode="email" required maxlength="254">
+    <input type="password" id="password" placeholder="Şifre (en az 8 karakter)" autocomplete="current-password" required maxlength="128">
+    <label class="chk" id="consentWrap" hidden>
+      <input type="checkbox" id="consent">
+      <span>Adımın ve e-postamın site sahibi tarafından görülebileceğini kabul ediyorum.</span>
+    </label>
+    <button class="btn" id="submitBtn" type="submit">Giriş yap</button>
+    <p class="msg" id="msg" role="alert"></p>
+  </form>
+</main>
+<script>
+(function(){
+  var mode = 'in';
+  var tabIn = document.getElementById('tabIn');
+  var tabUp = document.getElementById('tabUp');
+  var nameInput = document.getElementById('name');
+  var emailInput = document.getElementById('email');
+  var passInput = document.getElementById('password');
+  var consentWrap = document.getElementById('consentWrap');
+  var consent = document.getElementById('consent');
+  var submitBtn = document.getElementById('submitBtn');
+  var msg = document.getElementById('msg');
+  var form = document.getElementById('authForm');
+
+  function setMode(next){
+    mode = next;
+    var isUp = mode === 'up';
+    tabIn.setAttribute('aria-pressed', String(!isUp));
+    tabUp.setAttribute('aria-pressed', String(isUp));
+    nameInput.hidden = !isUp;
+    consentWrap.hidden = !isUp;
+    passInput.setAttribute('autocomplete', isUp ? 'new-password' : 'current-password');
+    submitBtn.textContent = isUp ? 'Kayıt ol' : 'Giriş yap';
+    msg.textContent = '';
+    msg.className = 'msg';
+  }
+
+  tabIn.addEventListener('click', function(){ setMode('in'); });
+  tabUp.addEventListener('click', function(){ setMode('up'); });
+
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    msg.textContent = '';
+    msg.className = 'msg';
+
+    var email = emailInput.value.trim();
+    var password = passInput.value;
+    var name = nameInput.value.trim();
+
+    if (!email || !password) {
+      msg.textContent = 'E-posta ve şifre gerekli.';
+      return;
+    }
+    if (mode === 'up') {
+      if (name.length < 2) {
+        msg.textContent = 'Adını yaz (en az 2 karakter).';
+        return;
+      }
+      if (password.length < 8) {
+        msg.textContent = 'Şifre en az 8 karakter olmalı.';
+        return;
+      }
+      if (!consent.checked) {
+        msg.textContent = 'Onay kutusunu işaretle.';
+        return;
+      }
+    }
+
+    submitBtn.disabled = true;
+    try {
+      var res = await fetch(mode === 'up' ? '/api/auth/register' : '/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify(mode === 'up' ? { name: name, email: email, password: password } : { email: email, password: password })
+      });
+      var data = await res.json().catch(function(){ return {}; });
+      if (!res.ok) {
+        msg.textContent = data.error || 'İşlem başarısız oldu.';
+        return;
+      }
+      msg.className = 'msg ok';
+      msg.textContent = mode === 'up' ? 'Hesap oluşturuldu, yönlendiriliyorsun…' : 'Giriş başarılı, yönlendiriliyorsun…';
+      location.replace('/');
+    } catch (err) {
+      msg.textContent = 'Sunucuya ulaşılamadı. Tekrar dene.';
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

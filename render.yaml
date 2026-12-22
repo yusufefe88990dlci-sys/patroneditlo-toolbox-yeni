@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: patroneditlo-toolbox
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: MEDIA_IN_DATA
+        value: "1"
