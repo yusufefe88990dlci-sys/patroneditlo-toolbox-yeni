@@ -39,6 +39,8 @@ self.onmessage = ({ data }) => {
     const sr = new Float64Array(N), si = new Float64Array(N);
     const raw = new Float64Array(HALF + 1), previous = new Float64Array(HALF + 1);
     const power = new Float64Array(HALF + 1), contrast = new Float64Array(HALF + 1);
+    const envelope = new Float64Array(HALF + 1), maskHistory = new Float64Array(HALF + 1);
+    const sideEnvelope = new Float64Array(HALF + 1);
     const binHz = rate / N;
     const pitches = [];
     for (let hz = 75; hz <= 950; hz *= Math.pow(2, 1 / 24)) {
@@ -49,7 +51,7 @@ self.onmessage = ({ data }) => {
       }
       pitches.push({ hz, bins });
     }
-    let lastPitch = 0;
+    let lastPitch = 0, initialized = false;
     const band = Float64Array.from({ length: HALF + 1 }, (_, k) => {
       const hz = k * rate / N;
       return Math.min(1, Math.max(0, (hz - 75) / 100)) * Math.min(1, Math.max(0, (8500 - hz) / 1800));
@@ -64,7 +66,15 @@ self.onmessage = ({ data }) => {
         sr[i] = (l - r) * 0.5 * windowFn[i]; si[i] = 0;
       }
       fft(mr, mi, false); fft(sr, si, false);
-      for (let k = 0; k <= HALF; k++) power[k] = mr[k] * mr[k] + mi[k] * mi[k];
+      for (let k = 0; k <= HALF; k++) {
+        const m = mr[k] * mr[k] + mi[k] * mi[k];
+        const s = sr[k] * sr[k] + si[k] * si[k];
+        power[k] = m;
+        // Track stereo energy over several frames to stabilize the center image.
+        envelope[k] = initialized ? 0.68 * envelope[k] + 0.32 * m : m;
+        sideEnvelope[k] = initialized ? 0.68 * sideEnvelope[k] + 0.32 * s : s;
+      }
+      initialized = true;
       for (let k = 4; k < HALF - 4; k++) {
         const nearby = (power[k-4] + power[k-3] + power[k+3] + power[k+4]) * 0.25;
         contrast[k] = Math.max(0, Math.min(4, Math.log((power[k] + 1e-10) / (nearby + 1e-10))));
@@ -78,11 +88,13 @@ self.onmessage = ({ data }) => {
         if (score > best) { best = score; pitch = candidate.hz; }
       }
       lastPitch = best > 0.7 ? pitch : 0;
-      const harmonicWeight = Math.min(0.35, Math.max(0, (best - 0.7) * 0.2));
+      const harmonicWeight = Math.min(0.58, Math.max(0, (best - 0.7) * 0.28));
       for (let k = 0; k <= HALF; k++) {
         const m = power[k];
         const s = sr[k] * sr[k] + si[k] * si[k];
-        raw[k] = Math.max(0, (m - strength * s) / (m + 1e-12));
+        const stableCenter = envelope[k] / (envelope[k] + strength * sideEnvelope[k] + 1e-12);
+        const instantaneousCenter = Math.max(0, (m - strength * s) / (m + 1e-12));
+        raw[k] = instantaneousCenter * (0.35 + 0.65 * stableCenter);
       }
       for (let k = 0; k <= HALF; k++) {
         const smooth = (raw[Math.max(0, k - 1)] + 2 * raw[k] + raw[Math.min(HALF, k + 1)]) / 4;
@@ -93,8 +105,16 @@ self.onmessage = ({ data }) => {
           const width = Math.max(binHz * 1.5, hz * 0.012);
           harmonic = Math.exp(-0.5 * Math.pow(distance / width, 2));
         }
-        const mask = Math.pow(Math.max(0, smooth * 0.7 + previous[k] * 0.3), 1.35) * band[k]
-          * (1 - harmonicWeight + harmonicWeight * harmonic);
+        // Reduce short broadband transients while retaining consonant energy.
+        const transient = Math.min(1, (envelope[k] + 1e-10) / (power[k] + 1e-10));
+        const tonal = Math.min(1, Math.max(0, contrast[k]) / 1.6);
+        const tonalWeight = harmonicWeight * 0.35;
+        const target = Math.pow(Math.max(0, smooth * 0.7 + previous[k] * 0.3), 1.35) * band[k]
+          * (1 - harmonicWeight + harmonicWeight * harmonic)
+          * (1 - tonalWeight + tonalWeight * tonal) * (0.72 + 0.28 * transient);
+        // A short release prevents musical noise without smearing attacks.
+        const mask = target >= maskHistory[k] ? target : 0.75 * target + 0.25 * maskHistory[k];
+        maskHistory[k] = mask;
         previous[k] = smooth;
         mr[k] *= mask; mi[k] *= mask;
         if (k > 0 && k < HALF) { mr[N-k] *= mask; mi[N-k] *= mask; }

@@ -200,6 +200,7 @@ nav a.l:hover { color:var(--ink); }
 .lead,.sub,.note,.kick p,.about p,.al,.pr p,.view p,.conv-info,.conv-status,
 .converter .subline,.conv-controls label,.gate-sub { color:var(--muted); }
 #convDownload[hidden],#vocalDownload[hidden],#musicDownload[hidden] { display:none; }
+[data-vocal-preview][aria-pressed="true"] { background:var(--accent, #4b5eab); color:#fff; }
 .hero::after { display:none; }
 .brand-mark { display:block; width:100%; height:auto; filter:drop-shadow(0 12px 22px #0004); }
 @media(max-width:760px) {
@@ -340,7 +341,7 @@ input,select,textarea { color:var(--ink); }
       <div style="margin-top:12px">
         <label for="vocalEngine">İşleme yöntemi</label>
         <select id="vocalEngine">
-          <option value="browser">Tarayıcıda stereo ayrım</option>
+          <option value="browser">Gelişmiş stereo ayrım</option>
           <option value="model" disabled>Yapay zekâ · Demucs</option>
         </select>
         <p class="note" id="vocalEngineNote">Tarayıcı yöntemi sesini sunucuya göndermez. Stereo dosya gerektirir.</p>
@@ -360,6 +361,11 @@ input,select,textarea { color:var(--ink); }
       </div>
       <p class="conv-status" id="vocalStatus" role="status" aria-live="polite"></p>
       <div id="vocalPreviews" hidden>
+        <div class="row" style="margin:12px 0">
+          <button class="btn o" type="button" data-vocal-preview="originalPlayer">Orijinal</button>
+          <button class="btn o" type="button" data-vocal-preview="vocalPlayer">Vokal</button>
+          <button class="btn o" type="button" data-vocal-preview="musicPlayer">Müzik</button>
+        </div>
         <div class="conv-controls">
           <div><label for="originalPlayer">Orijinal kayıt</label><audio id="originalPlayer" controls preload="none" style="width:100%"></audio></div>
           <div><label for="vocalPlayer">Vokal önizleme</label><audio id="vocalPlayer" controls preload="none" style="width:100%"></audio></div>
@@ -815,6 +821,7 @@ input,select,textarea { color:var(--ink); }
   (function(){
     var urls=[];
     function clear(){
+      active=null;playhead=0;
       ['originalPlayer','vocalPlayer','musicPlayer'].forEach(function(id){var p=$(id);p.pause();p.removeAttribute('src');p.load()});
       $('vocalPreviews').hidden=true;
       urls.forEach(function(url){URL.revokeObjectURL(url)});urls=[];
@@ -841,18 +848,36 @@ input,select,textarea { color:var(--ink); }
       var player=$(id==='vocalDownload'?'vocalPlayer':'musicPlayer');
       player.src=url;$('vocalPreviews').hidden=false;
     }
-    var players=['originalPlayer','vocalPlayer','musicPlayer'];
+    var players=['originalPlayer','vocalPlayer','musicPlayer'],active=null,playhead=0;
+    function selectPreview(id){
+      if(active && active!==id){
+        var previous=$(active);
+        if(Number.isFinite(previous.currentTime))playhead=previous.currentTime;
+        previous.pause();
+      }
+      active=id;
+      document.querySelectorAll('[data-vocal-preview]').forEach(function(button){
+        button.setAttribute('aria-pressed',String(button.dataset.vocalPreview===id));
+      });
+    }
     players.forEach(function(id){
       $(id).addEventListener('play',function(){
         var current=$(id);
-        players.forEach(function(other){
-          if(other===id)return;
-          var player=$(other);
-          if(!player.paused){
-            var time=player.currentTime;player.pause();
-            if(Number.isFinite(current.duration))current.currentTime=Math.min(time,current.duration);
-          }
-        });
+        var switching=active!==null && active!==id;
+        selectPreview(id);
+        if(switching && Number.isFinite(current.duration))current.currentTime=Math.min(playhead,current.duration);
+      });
+      $(id).addEventListener('timeupdate',function(){
+        if(active===id && Number.isFinite($(id).currentTime))playhead=$(id).currentTime;
+      });
+    });
+    document.querySelectorAll('[data-vocal-preview]').forEach(function(button){
+      button.addEventListener('click',function(){
+        var id=button.dataset.vocalPreview,player=$(id);
+        if(!player.src)return;
+        selectPreview(id);
+        if(Number.isFinite(player.duration))player.currentTime=Math.min(playhead,player.duration);
+        player.play().catch(function(){});
       });
     });
     function original(file){
