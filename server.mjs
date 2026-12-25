@@ -273,12 +273,12 @@ function validateAndSanitizeContent(body) {
   return { ok: true, content: { links, presets, fonts } };
 }
 
-function getAuthContext(req) {
+async function getAuthContext(req) {
   const cookies = parseCookies(req.headers.cookie);
   const token = cookies[SESSION_COOKIE_NAME] || '';
-  const user = getSessionUser(token);
+  const user = await getSessionUser(token);
   const adminToken = cookies[ADMIN_SESSION_COOKIE_NAME] || '';
-  const isAdmin = isValidAdminSession(adminToken);
+  const isAdmin = await isValidAdminSession(adminToken);
   return { token, user, adminToken, isAdmin };
 }
 
@@ -290,7 +290,7 @@ const server = createServer(async (req, res) => {
     return send(res, req, 400, { 'Content-Type': 'text/plain; charset=utf-8' }, 'Geçersiz istek.');
   }
 
-  const { token, user, adminToken, isAdmin } = getAuthContext(req);
+  const { token, user, adminToken, isAdmin } = await getAuthContext(req);
   const secure = isSecureRequest(req);
 
   // State-changing requests require same-origin check
@@ -343,7 +343,7 @@ const server = createServer(async (req, res) => {
     const params = new URL(req.url, 'http://localhost').searchParams;
     const name = (params.get('name') || '').trim();
     const extension = extname(params.get('file') || '').toLowerCase();
-    if (!/^[\p{L}\p{N} _-]{1,60}$/u.test(name) || !['.mp3', '.wav', '.ogg', '.m4a', '.aac'].includes(extension)) {
+    if (!/^[\p{L}\p{N} _\-&().,+]{1,80}$/u.test(name) || !['.mp3', '.wav', '.ogg', '.m4a', '.aac'].includes(extension)) {
       return sendJson(res, req, 400, { error: 'Geçerli bir ses adı ve dosyası seçin.' });
     }
     try {
@@ -393,7 +393,7 @@ const server = createServer(async (req, res) => {
   }
 
   if (req.method === 'POST' && path === '/api/admin/logout') {
-    if (adminToken) deleteAdminSession(adminToken);
+    if (adminToken) await deleteAdminSession(adminToken);
     return sendJson(res, req, 200, { ok: true }, { 'Set-Cookie': buildCookie(ADMIN_SESSION_COOKIE_NAME, '', 0, secure, '/') });
   }
 
@@ -420,9 +420,9 @@ const server = createServer(async (req, res) => {
     if (!isAdmin) return sendJson(res, req, 401, { error: 'Admin girişi gerekli.' });
     try {
       return sendJson(res, req, 200, {
-        stats: getAdminStats(),
-        content: getContent(),
-        users: listAllUsers(),
+        stats: await getAdminStats(),
+        content: await getContent(),
+        users: await listAllUsers(),
       });
     } catch {
       return sendJson(res, req, 500, { error: 'Veriler yüklenemedi.' });
@@ -440,7 +440,7 @@ const server = createServer(async (req, res) => {
     const checked = validateAndSanitizeContent(body);
     if (!checked.ok) return sendJson(res, req, 400, { error: checked.error });
     try {
-      saveContent(checked.content);
+      await saveContent(checked.content);
       return sendJson(res, req, 200, { ok: true, content: checked.content });
     } catch {
       return sendJson(res, req, 500, { error: 'İçerik kaydedilemedi.' });
@@ -450,14 +450,14 @@ const server = createServer(async (req, res) => {
   const revokeMatch = req.method === 'POST' && path.match(/^\/api\/admin\/users\/(\d+)\/revoke$/);
   if (revokeMatch) {
     if (!isAdmin) return sendJson(res, req, 401, { error: 'Admin girişi gerekli.' });
-    deleteAllSessionsForUser(Number(revokeMatch[1]));
+    await deleteAllSessionsForUser(Number(revokeMatch[1]));
     return sendJson(res, req, 200, { ok: true });
   }
 
   const deleteUserMatch = req.method === 'DELETE' && path.match(/^\/api\/admin\/users\/(\d+)$/);
   if (deleteUserMatch) {
     if (!isAdmin) return sendJson(res, req, 401, { error: 'Admin girişi gerekli.' });
-    const deleted = deleteUserById(Number(deleteUserMatch[1]));
+    const deleted = await deleteUserById(Number(deleteUserMatch[1]));
     if (!deleted) return sendJson(res, req, 404, { error: 'Kullanıcı bulunamadı.' });
     return sendJson(res, req, 200, { ok: true });
   }
@@ -508,7 +508,7 @@ const server = createServer(async (req, res) => {
     }
 
     if (path === '/api/auth/logout') {
-      if (token) deleteSession(token);
+      if (token) await deleteSession(token);
       return sendJson(res, req, 200, { ok: true }, { 'Set-Cookie': buildCookie(SESSION_COOKIE_NAME, '', 0, secure) });
     }
 
@@ -527,7 +527,7 @@ const server = createServer(async (req, res) => {
   if (path === '/api/site') {
     if (!user) return sendJson(res, req, 401, { error: 'Giriş gerekli.' });
     try {
-      return sendJson(res, req, 200, getContent());
+      return sendJson(res, req, 200, await getContent());
     } catch {
       return sendJson(res, req, 500, { error: 'İçerik yüklenemedi.' });
     }
@@ -607,7 +607,7 @@ const server = createServer(async (req, res) => {
       return sendJson(res, req, user ? 403 : 401, { error: user ? 'Bu listeyi görme iznin yok.' : 'Giriş gerekli.' });
     }
     try {
-      return sendJson(res, req, 200, { users: listAllUsers() });
+      return sendJson(res, req, 200, { users: await listAllUsers() });
     } catch {
       return sendJson(res, req, 500, { error: 'Liste alınamadı.' });
     }
