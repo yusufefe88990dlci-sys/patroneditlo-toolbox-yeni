@@ -14,7 +14,7 @@ export async function modelAvailable() {
   if (Date.now() - checkedAt < 60000) return available;
   try {
     const { stdout } = await run(python, ['-c',
-      "import importlib.util, shutil; print(int(importlib.util.find_spec('demucs') is not None and shutil.which('ffmpeg') is not None))"
+      "import shutil, torch, torchaudio, demucs; print(int(shutil.which('ffmpeg') is not None))"
     ], { timeout: 15000, windowsHide: true });
     available = stdout.trim() === '1';
   } catch { available = false; }
@@ -22,7 +22,7 @@ export async function modelAvailable() {
   return available;
 }
 
-export async function separateWithModel(req, userId, filename) {
+export async function separateWithModel(req, userId, filename, mode = 'balanced') {
   if (!(await modelAvailable())) throw Object.assign(new Error('Demucs kurulu değil.'), { status: 503 });
   if (busy) throw Object.assign(new Error('Model şu anda başka bir ses işliyor. Biraz sonra tekrar dene.'), { status: 409 });
   const ext = extname(filename || '').toLowerCase();
@@ -42,19 +42,39 @@ export async function separateWithModel(req, userId, filename) {
     dir = await mkdtemp(join(tmpdir(), 'patron-vocal-'));
     const input = join(dir, 'track' + ext);
     await writeFile(input, Buffer.concat(chunks));
-    await run(python, ['-m', 'demucs', '-n', 'htdemucs_ft', '--two-stems', 'vocals',
-      '--float32', '--out', join(dir, 'out'), input],
-      { timeout: 30 * 60 * 1000, maxBuffer: 16 * 1024 * 1024, windowsHide: true });
-    const stem = join(dir, 'out', 'htdemucs_ft', 'track');
-    const [voice, music] = await Promise.all([readFile(join(stem, 'vocals.wav')), readFile(join(stem, 'no_vocals.wav'))]);
     const id = randomUUID();
-    results.set(id, { userId, voice, music });
-    setTimeout(() => results.delete(id), 15 * 60 * 1000).unref();
+    const job = { userId, state: 'processing' };
+    results.set(id, job);
+    const jobDir = dir;
+    dir = undefined;
+    void (async () => {
+      try {
+        const speedArgs = mode === 'fast' ? ['--shifts', '0', '--overlap', '0.1'] : [];
+        await run(python, ['-m', 'demucs', '-n', 'htdemucs', '--two-stems', 'vocals', ...speedArgs,
+          '--float32', '--out', join(jobDir, 'out'), input],
+          { timeout: 30 * 60 * 1000, maxBuffer: 16 * 1024 * 1024, windowsHide: true });
+        const stem = join(jobDir, 'out', 'htdemucs', 'track');
+        [job.voice, job.music] = await Promise.all([readFile(join(stem, 'vocals.wav')), readFile(join(stem, 'no_vocals.wav'))]);
+        job.state = 'ready';
+      } catch {
+        job.state = 'failed';
+      } finally {
+        busy = false;
+        setTimeout(() => results.delete(id), 15 * 60 * 1000).unref();
+        await rm(jobDir, { recursive: true, force: true }).catch(() => {});
+      }
+    })();
     return id;
-  } finally {
+  } catch (error) {
     busy = false;
     if (dir) await rm(dir, { recursive: true, force: true });
+    throw error;
   }
+}
+
+export function getModelStatus(id, userId) {
+  const job = results.get(id);
+  return job && job.userId === userId ? job.state : null;
 }
 
 export function getModelResult(id, userId, stem) {

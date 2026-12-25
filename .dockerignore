@@ -1,0 +1,10 @@
+**
+!Dockerfile
+!package.json
+!*.mjs
+!vocal-worker.js
+!*.html
+!site-content.json
+!patroneditlo-logo.svg
+!fonts/
+!fonts/**

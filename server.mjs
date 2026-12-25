@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
 import { extname, basename } from 'node:path';
-import { modelAvailable, separateWithModel, getModelResult } from './vocal-service.mjs';
+import { modelAvailable, separateWithModel, getModelResult, getModelStatus } from './vocal-service.mjs';
 import { getContent, saveContent } from './content-store.mjs';
 import {
   ADMIN_SESSION_COOKIE_NAME,
@@ -303,8 +303,8 @@ const server = createServer(async (req, res) => {
   if (req.method === 'POST' && path === '/api/vocal-separate') {
     if (!user) return sendJson(res, req, 401, { error: 'Giriş gerekli.' });
     try {
-      const filename = new URL(req.url, 'http://localhost').searchParams.get('name');
-      const id = await separateWithModel(req, user.id, filename);
+      const params = new URL(req.url, 'http://localhost').searchParams;
+      const id = await separateWithModel(req, user.id, params.get('name'), params.get('mode'));
       return sendJson(res, req, 200, { id });
     } catch (error) {
       return sendJson(res, req, error.status || 500, { error: error.status ? error.message : 'Model işlemi tamamlanamadı. Sunucu günlüklerini kontrol et.' });
@@ -538,6 +538,12 @@ const server = createServer(async (req, res) => {
     return sendJson(res, req, 200, { available: await modelAvailable() });
   }
 
+  const vocalJob = path.match(/^\/api\/vocal-jobs\/([a-f0-9-]+)$/);
+  if (vocalJob) {
+    if (!user) return sendJson(res, req, 401, { error: 'Giriş gerekli.' });
+    const state = getModelStatus(vocalJob[1], user.id);
+    return state ? sendJson(res, req, 200, { state }) : sendJson(res, req, 404, { error: 'İşlem bulunamadı.' });
+  }
   const vocalResult = path.match(/^\/api\/vocal-results\/([a-f0-9-]+)\/(voice|music)$/);
   if (vocalResult) {
     if (!user) return sendJson(res, req, 401, { error: 'Giriş gerekli.' });

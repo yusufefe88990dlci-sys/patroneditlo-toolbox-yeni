@@ -347,6 +347,11 @@ input,select,textarea { color:var(--ink); }
         <p class="note" id="vocalEngineNote">Tarayıcı yöntemi sesini sunucuya göndermez. Stereo dosya gerektirir.</p>
       </div>
       <div style="margin-top:12px">
+        <label for="vocalMode">AI işleme modu</label>
+        <select id="vocalMode"><option value="fast">Hızlı</option><option value="balanced">Dengeli</option></select>
+        <p class="note">Hızlı mod daha az model geçişi kullanır. Dengeli mod daha uzun sürebilir.</p>
+      </div>
+      <div style="margin-top:12px">
         <label for="vocalStrength">Ayırma düzeyi</label>
         <select id="vocalStrength">
           <option value="0.7">Hafif</option>
@@ -899,9 +904,20 @@ input,select,textarea { color:var(--ink); }
     }).catch(function(){});
     async function modelSeparate(file,base,status){
       status.textContent='Dosya sunucuya gönderiliyor ve Demucs ile işleniyor…';
-      var response=await fetch('/api/vocal-separate?'+new URLSearchParams({name:file.name}),{method:'POST',body:file});
+      var response=await fetch('/api/vocal-separate?'+new URLSearchParams({name:file.name,mode:$('vocalMode').value}),{method:'POST',body:file});
       var data=await response.json();
       if(!response.ok)throw new Error(data.error||'Model işlemi başarısız.');
+      var started=Date.now();
+      for(;;){
+        await new Promise(function(resolve){setTimeout(resolve,3000)});
+        var progress=await fetch('/api/vocal-jobs/'+data.id,{cache:'no-store'});
+        if(!progress.ok)throw new Error('İşlem durumu alınamadı.');
+        var job=await progress.json();
+        if(job.state==='ready')break;
+        if(job.state==='failed')throw new Error('AI ayrımı tamamlanamadı. Sunucu kaynakları yetersiz olabilir.');
+        if(Date.now()-started>32*60*1000)throw new Error('İşlem zaman aşımına uğradı.');
+        status.textContent='AI işliyor… '+Math.floor((Date.now()-started)/1000)+' sn';
+      }
       var stems=await Promise.all(['voice','music'].map(async function(stem){
         var r=await fetch('/api/vocal-results/'+data.id+'/'+stem);
         if(!r.ok)throw new Error('Sonuç yüklenemedi.');

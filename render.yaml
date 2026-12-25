@@ -1,10 +1,9 @@
 services:
   - type: web
     name: patroneditlo-toolbox
-    runtime: node
+    runtime: docker
     plan: free
-    buildCommand: npm install
-    startCommand: npm start
+    dockerfilePath: ./Dockerfile
     envVars:
       - key: HOST
         value: 0.0.0.0
