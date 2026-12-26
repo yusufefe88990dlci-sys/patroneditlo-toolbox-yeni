@@ -9,6 +9,7 @@ import { randomUUID } from 'node:crypto';
 const run = promisify(execFile);
 const python = process.env.DEMUCS_PYTHON || 'python';
 const results = new Map();
+
 let busy = false;
 let checkedAt = 0;
 let available = false;
@@ -17,23 +18,35 @@ export async function modelAvailable() {
   if (Date.now() - checkedAt < 60000) return available;
 
   try {
+    console.log('DEMUCS: Python kontrolü başladı.');
+    console.log('DEMUCS: Python yolu:', python);
+
     const { stdout, stderr } = await run(
       python,
       [
         '-c',
-        "import shutil, torch, torchaudio, demucs; print(int(shutil.which('ffmpeg') is not None))"
+        "import sys, shutil; print('PYTHON:', sys.executable); import torch; print('TORCH:', torch.__version__); import torchaudio; print('TORCHAUDIO:', torchaudio.__version__); import demucs; print('DEMUCS: OK'); print('FFMPEG:', shutil.which('ffmpeg'))"
       ],
-      { timeout: 60000, windowsHide: true }
+      {
+        timeout: 120000,
+        maxBuffer: 5 * 1024 * 1024,
+        windowsHide: true
+      }
     );
 
-    available = stdout.trim() === '1';
+    console.log('DEMUCS KONTROL SONUCU:', stdout);
+    if (stderr) console.log('DEMUCS UYARI:', stderr);
 
-    if (!available) {
-      console.error('DEMUCS: FFmpeg bulunamadı.', stderr);
-    }
+    available = stdout.includes('DEMUCS: OK') &&
+      stdout.includes('FFMPEG:');
+
   } catch (error) {
     available = false;
-    console.error('DEMUCS KONTROL HATASI:', error);
+
+    console.error('DEMUCS KONTROL HATASI:', error.message);
+    console.error('DEMUCS HATA KODU:', error.code);
+    console.error('DEMUCS STDERR:', error.stderr);
+    console.error('DEMUCS STDOUT:', error.stdout);
   }
 
   checkedAt = Date.now();
@@ -124,7 +137,8 @@ export async function separateWithModel(req, userId, filename, mode = 'balanced'
 
         job.state = 'ready';
       } catch (error) {
-        console.error('DEMUCS İŞLEME HATASI:', error);
+        console.error('DEMUCS İŞLEME HATASI:', error.message);
+        console.error('DEMUCS İŞLEME STDERR:', error.stderr);
         job.state = 'failed';
       } finally {
         busy = false;
