@@ -1,5 +1,7 @@
+
 import { createServer } from 'node:http';
 import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
 import { extname, basename } from 'node:path';
 import { modelAvailable, separateWithModel, getModelResult, getModelStatus } from './vocal-service.mjs';
 import { getContent, saveContent } from './content-store.mjs';
@@ -75,6 +77,7 @@ async function listFiles(kind) {
   stored.forEach(item => byName.set(item.file, item));
   return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name, 'tr'));
 }
+
 const listSfxFiles = () => listFiles('sfx');
 const listFontFiles = () => listFiles('font');
 
@@ -308,7 +311,6 @@ const server = createServer(async (req, res) => {
   const { token, user, adminToken, isAdmin } = await getAuthContext(req);
   const secure = isSecureRequest(req);
 
-  // State-changing requests require same-origin check
   if (req.method === 'POST' || req.method === 'PUT' || req.method === 'DELETE') {
     if (!isSameOrigin(req)) {
       return sendJson(res, req, 403, { error: 'İstek kaynağı doğrulanamadı.' });
@@ -322,7 +324,9 @@ const server = createServer(async (req, res) => {
       const id = await separateWithModel(req, user.id, params.get('name'), params.get('mode'));
       return sendJson(res, req, 200, { id });
     } catch (error) {
-      return sendJson(res, req, error.status || 500, { error: error.status ? error.message : 'Model işlemi tamamlanamadı. Sunucu günlüklerini kontrol et.' });
+      return sendJson(res, req, error.status || 500, {
+        error: error.status ? error.message : 'Model işlemi tamamlanamadı. Sunucu günlüklerini kontrol et.'
+      });
     }
   }
 
@@ -391,7 +395,6 @@ const server = createServer(async (req, res) => {
     }
   }
 
-  // Admin auth & management endpoints
   if (req.method === 'POST' && path === '/api/admin/login') {
     const ip = getClientIp(req);
     if (!checkRateLimit(adminIpAttempts, ip, MAX_ADMIN_LOGIN_ATTEMPTS_PER_IP)) {
@@ -487,7 +490,6 @@ const server = createServer(async (req, res) => {
     return sendJson(res, req, 200, { ok: true });
   }
 
-  // Standard user auth endpoints
   if (req.method === 'POST') {
     if (path === '/api/auth/register' || path === '/api/auth/login') {
       const ip = getClientIp(req);
@@ -569,18 +571,45 @@ const server = createServer(async (req, res) => {
     const state = getModelStatus(vocalJob[1], user.id);
     return state ? sendJson(res, req, 200, { state }) : sendJson(res, req, 404, { error: 'İşlem bulunamadı.' });
   }
+
   const vocalResult = path.match(/^\/api\/vocal-results\/([a-f0-9-]+)\/(voice|music)$/);
   if (vocalResult) {
     if (!user) return sendJson(res, req, 401, { error: 'Giriş gerekli.' });
-    const audio = getModelResult(vocalResult[1], user.id, vocalResult[2]);
-    if (!audio) return sendJson(res, req, 404, { error: 'Sonuç bulunamadı.' });
-    return send(res, req, 200, { 'Content-Type': 'audio/wav', 'Cache-Control': 'no-store' }, audio);
+
+    const audioPath = getModelResult(vocalResult[1], user.id, vocalResult[2]);
+
+    if (!audioPath) {
+      return sendJson(res, req, 404, { error: 'Sonuç bulunamadı.' });
+    }
+
+    const audioStream = createReadStream(audioPath);
+
+    audioStream.on('error', (error) => {
+      console.error('Ses dosyası okuma hatası:', error.message);
+      if (!res.headersSent) {
+        sendJson(res, req, 500, { error: 'Ses dosyası okunamadı.' });
+      } else {
+        res.destroy();
+      }
+    });
+
+    res.writeHead(200, {
+      ...SECURITY_HEADERS,
+      ...(isSecureRequest(req) ? { 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' } : {}),
+      'Content-Type': 'audio/wav',
+      'Cache-Control': 'no-store'
+    });
+
+    audioStream.pipe(res);
+    return;
   }
 
   if (path === '/vocal-worker.js') {
     try {
       return send(res, req, 200, { 'Content-Type': 'text/javascript; charset=utf-8' }, await readFile(new URL('./vocal-worker.js', import.meta.url)));
-    } catch { return sendJson(res, req, 500, { error: 'Ses işleyici yüklenemedi.' }); }
+    } catch {
+      return sendJson(res, req, 500, { error: 'Ses işleyici yüklenemedi.' });
+    }
   }
 
   if (path === '/api/sfx-events' && req.method === 'GET') {
@@ -595,8 +624,11 @@ const server = createServer(async (req, res) => {
 
   if (path === '/api/sfx-files') {
     if (!user && !isAdmin) return sendJson(res, req, 401, { error: 'Giriş gerekli.' });
-    try { return sendJson(res, req, 200, { files: await listSfxFiles() }); }
-    catch { return sendJson(res, req, 500, { error: 'Sesler yüklenemedi.' }); }
+    try {
+      return sendJson(res, req, 200, { files: await listSfxFiles() });
+    } catch {
+      return sendJson(res, req, 500, { error: 'Sesler yüklenemedi.' });
+    }
   }
 
   if (path.startsWith('/sfx-files/')) {
@@ -607,7 +639,9 @@ const server = createServer(async (req, res) => {
       const mime = { '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4', '.aac': 'audio/aac' };
       const bytes = await readMedia('sfx', entry.file) ?? await readFile(new URL(encodeURIComponent(entry.file), sfxDirectory));
       return send(res, req, 200, { 'Content-Type': mime[extname(entry.file).toLowerCase()] }, bytes);
-    } catch { return sendJson(res, req, 500, { error: 'Ses yüklenemedi.' }); }
+    } catch {
+      return sendJson(res, req, 500, { error: 'Ses yüklenemedi.' });
+    }
   }
 
   if (path === '/api/font-files') {
@@ -644,7 +678,6 @@ const server = createServer(async (req, res) => {
     }
   }
 
-  // Server-side gated /admin page
   if (path === '/admin' || path === '/admin/') {
     try {
       const target = isAdmin ? adminPanelPage : adminLoginPage;
@@ -661,7 +694,6 @@ const server = createServer(async (req, res) => {
     }
   }
 
-  // Server-side gated main page
   if (path === '/' || path === '/index.html') {
     try {
       const target = user ? appPage : loginPage;
@@ -682,8 +714,10 @@ const server = createServer(async (req, res) => {
 });
 
 await ensureAdminPasswordInitialized();
+
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || '127.0.0.1';
+
 server.listen(port, host, () => {
   console.log(`PatronEditLo http://${host}:${server.address().port}`);
 });
