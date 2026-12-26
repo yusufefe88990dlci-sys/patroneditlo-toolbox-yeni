@@ -3,6 +3,7 @@ import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
 import { extname, basename } from 'node:path';
 import { modelAvailable, separateWithModel, getModelResult, getModelStatus } from './vocal-service.mjs';
 import { getContent, saveContent } from './content-store.mjs';
+import { listMedia, readMedia, saveMedia, usesPersistentMedia } from './media-store.mjs';
 import {
   ADMIN_SESSION_COOKIE_NAME,
   ADMIN_SESSION_TTL_MS,
@@ -33,7 +34,7 @@ const fontDirectory = new URL(mediaInData ? './data/fonts/' : './fonts/', import
 const sfxDirectory = new URL(mediaInData ? './data/sfx/' : './sfx/', import.meta.url);
 const sfxListeners = new Set();
 
-async function listSfxFiles() {
+async function listLocalSfxFiles() {
   try {
     const entries = await readdir(sfxDirectory, { withFileTypes: true });
     return entries.filter((entry) => entry.isFile() && /\.(mp3|wav|ogg|m4a|aac)$/i.test(entry.name))
@@ -48,7 +49,7 @@ async function listSfxFiles() {
   }
 }
 
-async function listFontFiles() {
+async function listLocalFontFiles() {
   try {
     const entries = await readdir(fontDirectory, { withFileTypes: true });
     return entries.filter((entry) => entry.isFile() && /\.(ttf|otf|woff2?)$/i.test(entry.name))
@@ -62,6 +63,20 @@ async function listFontFiles() {
     throw error;
   }
 }
+
+async function listFiles(kind) {
+  const local = await (kind === 'sfx' ? listLocalSfxFiles() : listLocalFontFiles());
+  const stored = (await listMedia(kind)).map(({ file }) => ({
+    file,
+    name: kind === 'font' ? basename(file, extname(file)).replace(/[-_]/g, ' ') : basename(file, extname(file)),
+    url: `/${kind}-files/` + encodeURIComponent(file)
+  }));
+  const byName = new Map(local.map(item => [item.file, item]));
+  stored.forEach(item => byName.set(item.file, item));
+  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+}
+const listSfxFiles = () => listFiles('sfx');
+const listFontFiles = () => listFiles('font');
 
 const MAX_BODY_BYTES = 64 * 1024;
 const RATE_WINDOW_MS = 15 * 60 * 1000;
@@ -328,8 +343,13 @@ const server = createServer(async (req, res) => {
         chunks.push(chunk);
       }
       if (!size) return sendJson(res, req, 400, { error: 'Dosya boş.' });
-      await mkdir(fontDirectory, { recursive: true });
-      await writeFile(new URL(encodeURIComponent(name + extension), fontDirectory), Buffer.concat(chunks), { flag: 'wx' });
+      if (usesPersistentMedia()) {
+        await saveMedia('font', name + extension, Buffer.concat(chunks));
+      } else {
+        if (process.env.RENDER) return sendJson(res, req, 503, { error: 'Kalıcı dosya deposu yapılandırılmamış.' });
+        await mkdir(fontDirectory, { recursive: true });
+        await writeFile(new URL(encodeURIComponent(name + extension), fontDirectory), Buffer.concat(chunks), { flag: 'wx' });
+      }
       return sendJson(res, req, 201, { ok: true });
     } catch (error) {
       return sendJson(res, req, error.code === 'EEXIST' ? 409 : 500, {
@@ -355,8 +375,13 @@ const server = createServer(async (req, res) => {
         chunks.push(chunk);
       }
       if (!size) return sendJson(res, req, 400, { error: 'Dosya boş.' });
-      await mkdir(sfxDirectory, { recursive: true });
-      await writeFile(new URL(encodeURIComponent(name + extension), sfxDirectory), Buffer.concat(chunks), { flag: 'wx' });
+      if (usesPersistentMedia()) {
+        await saveMedia('sfx', name + extension, Buffer.concat(chunks));
+      } else {
+        if (process.env.RENDER) return sendJson(res, req, 503, { error: 'Kalıcı dosya deposu yapılandırılmamış.' });
+        await mkdir(sfxDirectory, { recursive: true });
+        await writeFile(new URL(encodeURIComponent(name + extension), sfxDirectory), Buffer.concat(chunks), { flag: 'wx' });
+      }
       for (const listener of sfxListeners) listener.write('event: changed\ndata: updated\n\n');
       return sendJson(res, req, 201, { ok: true });
     } catch (error) {
@@ -580,7 +605,7 @@ const server = createServer(async (req, res) => {
       const entry = (await listSfxFiles()).find((file) => file.url === path);
       if (!entry) return sendJson(res, req, 404, { error: 'Ses bulunamadı.' });
       const mime = { '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4', '.aac': 'audio/aac' };
-      const bytes = await readFile(new URL(encodeURIComponent(entry.file), sfxDirectory));
+      const bytes = await readMedia('sfx', entry.file) ?? await readFile(new URL(encodeURIComponent(entry.file), sfxDirectory));
       return send(res, req, 200, { 'Content-Type': mime[extname(entry.file).toLowerCase()] }, bytes);
     } catch { return sendJson(res, req, 500, { error: 'Ses yüklenemedi.' }); }
   }
@@ -600,7 +625,7 @@ const server = createServer(async (req, res) => {
       const files = await listFontFiles();
       const entry = files.find((file) => file.url === path);
       if (!entry) return sendJson(res, req, 404, { error: 'Font bulunamadı.' });
-      const bytes = await readFile(new URL(encodeURIComponent(entry.file), fontDirectory));
+      const bytes = await readMedia('font', entry.file) ?? await readFile(new URL(encodeURIComponent(entry.file), fontDirectory));
       const mime = { '.ttf': 'font/ttf', '.otf': 'font/otf', '.woff': 'font/woff', '.woff2': 'font/woff2' };
       return send(res, req, 200, { 'Content-Type': mime[extname(entry.file).toLowerCase()] }, bytes);
     } catch {

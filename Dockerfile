@@ -11,7 +11,7 @@ RUN pip install --no-cache-dir 'numpy<2' \
 RUN python -c "from demucs.pretrained import get_model; get_model('htdemucs')"
 
 WORKDIR /app
-COPY package.json server.mjs auth-store.mjs content-store.mjs content.mjs supabase-client.mjs vocal-service.mjs vocal-worker.js ./
+COPY package.json server.mjs auth-store.mjs content-store.mjs content.mjs supabase-client.mjs vocal-service.mjs vocal-worker.js media-store.mjs ./
 COPY index-patroneditlo-guncel.html login.html admin.html admin-login.html site-content.json patroneditlo-logo.svg ./
 COPY fonts/ ./fonts/
 EXPOSE 10000
