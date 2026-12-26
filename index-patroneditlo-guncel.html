@@ -201,6 +201,16 @@ nav a.l:hover { color:var(--ink); }
 .converter .subline,.conv-controls label,.gate-sub { color:var(--muted); }
 #convDownload[hidden],#vocalDownload[hidden],#musicDownload[hidden] { display:none; }
 [data-vocal-preview][aria-pressed="true"] { background:var(--accent, #4b5eab); color:#fff; }
+.vocal-launch { display:flex; align-items:center; justify-content:space-between; gap:16px; width:100%; text-align:left; cursor:pointer; color:var(--ink); font:inherit; }
+.vocal-launch span { display:block; }
+.vocal-launch strong { font-size:1.05rem; }
+.vocal-launch small { display:block; margin-top:6px; color:var(--muted); line-height:1.5; }
+.vocal-launch .vocal-arrow { flex:none; font-size:1.4rem; }
+#vocalDialog { width:min(620px, calc(100% - 28px)); max-height:calc(100dvh - 32px); overflow:auto; padding:24px; border:1px solid var(--line); border-radius:18px; background:var(--panel); color:var(--ink); }
+#vocalDialog::backdrop { background:#000a; }
+#vocalDialog [hidden] { display:none!important; }
+.vocal-dialog-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.vocal-dialog-head h3 { margin:0; }
 .hero::after { display:none; }
 .brand-mark { display:block; width:100%; height:auto; filter:drop-shadow(0 12px 22px #0004); }
 @media(max-width:760px) {
@@ -333,25 +343,28 @@ input,select,textarea { color:var(--ink); }
       <div class="conv-status" id="convStatus" role="status" aria-live="polite"></div>
       <p class="note">Görseller tarayıcında dönüştürülür. Ses ve video işlemleri için FFmpeg motoru ilk kullanımda internetten yüklenir. Büyük dosyalar cihazına göre zaman alabilir.</p>
     </div>
-    <div class="card converter">
-      <h3>Vokal ayırıcı</h3>
+    <button class="card converter vocal-launch" id="openVocalDialog" type="button" aria-haspopup="dialog">
+      <span><strong>Vokal ayırıcı</strong><small>Vokali ve müziği ayırmak için aracı aç.</small></span>
+      <span class="vocal-arrow" aria-hidden="true">→</span>
+    </button>
+    <dialog id="vocalDialog" aria-labelledby="vocalDialogTitle">
+      <div class="vocal-dialog-head">
+        <h3 id="vocalDialogTitle">Vokal ayırıcı</h3>
+        <button class="btn o" id="closeVocalDialog" type="button">Kapat</button>
+      </div>
       <p class="subline">Vokali ve müziği ayır, iki sonucu dinle ve beğendiğini WAV olarak indir.</p>
       <label for="vocalFile">Ses dosyası</label>
       <input id="vocalFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac">
       <div style="margin-top:12px">
-        <label for="vocalEngine">İşleme yöntemi</label>
-        <select id="vocalEngine">
-          <option value="browser">Gelişmiş stereo ayrım</option>
-          <option value="model" disabled>Yapay zekâ · Demucs</option>
+        <label for="vocalModelMode">Demucs işleme modu</label>
+        <select id="vocalModelMode">
+          <option value="fast" selected>Hızlı</option>
+          <option value="balanced">Dengeli</option>
         </select>
-        <p class="note" id="vocalEngineNote">Tarayıcı yöntemi sesini sunucuya göndermez. Stereo dosya gerektirir.</p>
+        <select id="vocalEngine" hidden><option value="model" selected>Yapay zekâ · Demucs</option></select>
+        <p class="note" id="vocalEngineNote">Yapay zekâ motoru kontrol ediliyor…</p>
       </div>
-      <div style="margin-top:12px">
-        <label for="vocalMode">AI işleme modu</label>
-        <select id="vocalMode"><option value="fast">Hızlı</option><option value="balanced">Dengeli</option></select>
-        <p class="note">Hızlı mod daha az model geçişi kullanır. Dengeli mod daha uzun sürebilir.</p>
-      </div>
-      <div style="margin-top:12px">
+      <div hidden>
         <label for="vocalStrength">Ayırma düzeyi</label>
         <select id="vocalStrength">
           <option value="0.7">Hafif</option>
@@ -377,8 +390,8 @@ input,select,textarea { color:var(--ink); }
           <div><label for="musicPlayer">Müzik önizleme</label><audio id="musicPlayer" controls preload="none" style="width:100%"></audio></div>
         </div>
       </div>
-      <p class="note">Tarayıcı yönteminde merkezdeki enstrümanlar vokale karışabilir. Ayırma düzeyi tarayıcı yöntemini etkiler.</p>
-    </div>
+      <p class="note">Hızlı mod daha kısa sürer. Dengeli mod daha fazla işlem süresi gerektirebilir.</p>
+    </dialog>
   </section>
 
   <section id="preset">
@@ -825,6 +838,10 @@ input,select,textarea { color:var(--ink); }
 
   (function(){
     var urls=[];
+    var dialog=$('vocalDialog'), opener=$('openVocalDialog');
+    opener.addEventListener('click',function(){dialog.showModal()});
+    $('closeVocalDialog').addEventListener('click',function(){dialog.close()});
+    dialog.addEventListener('close',function(){opener.focus()});
     function clear(){
       active=null;playhead=0;
       ['originalPlayer','vocalPlayer','musicPlayer'].forEach(function(id){var p=$(id);p.pause();p.removeAttribute('src');p.load()});
@@ -891,20 +908,21 @@ input,select,textarea { color:var(--ink); }
     function engineNote(){
       var model=$('vocalEngine').value==='model';
       $('vocalEngineNote').textContent=model
-        ? 'Dosya sunucuya gönderilir. Demucs modeli ilk kullanımda indirilebilir. İşlem birkaç dakika sürebilir.'
+        ? 'Ses dosyası Demucs ile işlenir. İşlem birkaç dakika sürebilir.'
         : 'Tarayıcı yöntemi sesini sunucuya göndermez. Stereo dosya gerektirir.';
       $('vocalStrength').disabled=model;
     }
     $('vocalEngine').addEventListener('change',engineNote);
+    $('vocalStart').disabled=true;
     fetch('/api/vocal-model').then(function(r){return r.ok?r.json():null}).then(function(data){
       if(data&&data.available){
-        $('vocalEngine').querySelector('[value="model"]').disabled=false;
-        $('vocalEngine').value='model';engineNote();
-      }
-    }).catch(function(){});
+        $('vocalStart').disabled=false;
+        engineNote();
+      } else throw new Error('unavailable');
+    }).catch(function(){$('vocalEngineNote').textContent='Demucs motoru şu anda kullanılamıyor.'});
     async function modelSeparate(file,base,status){
       status.textContent='Dosya sunucuya gönderiliyor ve Demucs ile işleniyor…';
-      var response=await fetch('/api/vocal-separate?'+new URLSearchParams({name:file.name,mode:$('vocalMode').value}),{method:'POST',body:file});
+      var response=await fetch('/api/vocal-separate?'+new URLSearchParams({name:file.name,mode:$('vocalModelMode').value}),{method:'POST',body:file});
       var data=await response.json();
       if(!response.ok)throw new Error(data.error||'Model işlemi başarısız.');
       var started=Date.now();
@@ -914,9 +932,9 @@ input,select,textarea { color:var(--ink); }
         if(!progress.ok)throw new Error('İşlem durumu alınamadı.');
         var job=await progress.json();
         if(job.state==='ready')break;
-        if(job.state==='failed')throw new Error('AI ayrımı tamamlanamadı. Sunucu kaynakları yetersiz olabilir.');
+        if(job.state==='failed')throw new Error('Yapay zekâ ayrımı tamamlanamadı. Sunucu kaynaklarını kontrol et.');
         if(Date.now()-started>32*60*1000)throw new Error('İşlem zaman aşımına uğradı.');
-        status.textContent='AI işliyor… '+Math.floor((Date.now()-started)/1000)+' sn';
+        status.textContent='Yapay zekâ işliyor… '+Math.floor((Date.now()-started)/1000)+' sn';
       }
       var stems=await Promise.all(['voice','music'].map(async function(stem){
         var r=await fetch('/api/vocal-results/'+data.id+'/'+stem);
